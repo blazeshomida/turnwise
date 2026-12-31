@@ -18,7 +18,10 @@ interface IosTabBarProps<D extends NavigationDestination> {
   onShowSidebar?: (() => void) | undefined;
 }
 
-/** A tab: its icon above a one-word label, tinted when selected. */
+/**
+ * A tab: its icon above a one-word label. The selected tab is tinted, with a
+ * capsule behind both its icon and label.
+ */
 const tabClass = cn(
   "relative flex h-full min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-1",
   "text-[10px] leading-none font-medium text-foreground no-underline",
@@ -49,7 +52,9 @@ export function IosTabBar<D extends NavigationDestination>({
 }: IosTabBarProps<D>) {
   const SearchIcon = search.icon;
   return (
-    <nav aria-label="Tabs" className="flex min-w-0 items-center gap-2">
+    // The bar fills the width between the screen's margins: the tabs capsule
+    // takes what the search circle leaves, and each tab gets an equal share.
+    <nav aria-label="Tabs" className="flex w-full min-w-0 items-center gap-2">
       {onShowSidebar && (
         <Button
           variant="ghost"
@@ -60,7 +65,7 @@ export function IosTabBar<D extends NavigationDestination>({
           <PanelLeft aria-hidden="true" />
         </Button>
       )}
-      <div className={cn("flex h-[62px] w-[min(100%,20rem)] min-w-0 rounded-full p-1", glassClass)}>
+      <div className={cn("flex h-[62px] min-w-0 flex-1 rounded-full p-1", glassClass)}>
         {tabs.map((tab) => {
           const { id, label, icon: Icon } = tab;
           return (

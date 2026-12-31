@@ -59,7 +59,7 @@ export function AppChrome({ activeId, placement, onPlacementChange }: AppChromeP
   if (placement === "top") {
     return (
       <div className="fixed inset-x-0 top-[max(12px,env(safe-area-inset-top,0px))] z-20 flex justify-center px-3 [view-transition-name:tab-bar]">
-        {bar}
+        <div className="w-full max-w-lg">{bar}</div>
       </div>
     );
   }
