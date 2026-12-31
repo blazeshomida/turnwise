@@ -15,7 +15,7 @@ export function InsightsHistory({ sessionId }: { sessionId: string }) {
   return (
     <nav
       aria-label="Session insights and history"
-      className={cn("flex h-11 flex-none items-center rounded-full px-0.5", glassClass)}
+      className={cn("relative flex h-11 flex-none items-center rounded-full px-0.5", glassClass)}
     >
       <Link
         to="/solve/$sessionId/stats"

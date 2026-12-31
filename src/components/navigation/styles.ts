@@ -6,19 +6,24 @@ import { cn } from "cn";
  */
 
 /**
- * shadcn's translucent menu surface (transform-menu.ts at shadcn-ui/ui
- * b37b8de): the popover colour at 70% with a 2xl backdrop blur and 150%
- * saturation. Every surface of the chrome uses it.
+ * shadcn's translucent menu surface, with the same classes its preset gives
+ * the menus in components/ui (see dropdown-menu.tsx): the popover colour at
+ * 70%, a faint foreground ring and shadow-lg, with the 2xl backdrop blur and
+ * 150% saturation on a layer behind the content. The chrome's own surfaces
+ * (tab bar, round buttons, capsules) use it so they match those menus. The
+ * element needs a position (relative, absolute or fixed) for the layer.
  */
-export const glassClass =
-  "border border-border bg-popover/70 backdrop-blur-2xl backdrop-saturate-150 shadow-[0_8px_24px_rgb(0_0_0/12%)]";
+export const glassClass = cn(
+  "isolate bg-popover/70 shadow-lg ring-1 ring-foreground/5 dark:ring-foreground/10",
+  "before:pointer-events-none before:absolute before:inset-0 before:-z-1 before:rounded-[inherit] before:backdrop-blur-2xl before:backdrop-saturate-150",
+);
 
 /**
  * The 60px glass circle beside the bar: each screen's own action. It fades away
  * while its menu or sheet takes the chrome's place.
  */
 export const roundActionClass = cn(
-  "size-15 rounded-full text-foreground [&_svg:not([class*='size-'])]:size-5.5",
+  "relative size-15 rounded-full text-foreground [&_svg:not([class*='size-'])]:size-5.5",
   glassClass,
   "focus-outline-inset focus-visible:border-transparent focus-visible:ring-0",
   "hover:bg-popover/70 dark:hover:bg-popover/70",

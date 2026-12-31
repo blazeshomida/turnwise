@@ -31,7 +31,10 @@ export function SessionMenu({ sessionId }: { sessionId: string }) {
         render={
           <Button
             variant="ghost"
-            className={cn("h-11 max-w-[60%] gap-1.5 rounded-full px-4 text-base", glassClass)}
+            className={cn(
+              "relative h-11 max-w-[60%] gap-1.5 rounded-full px-4 text-base",
+              glassClass,
+            )}
             aria-label={`Session: ${label}`}
           />
         }
