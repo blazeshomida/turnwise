@@ -32,7 +32,8 @@ export function SessionMenu({ sessionId }: { sessionId: string }) {
           <Button
             variant="ghost"
             className={cn(
-              "relative h-11 max-w-[60%] gap-1.5 rounded-full px-4 text-base",
+              // It takes what the actions leave and truncates a long name, which assistive tech reads in full.
+              "relative h-11 min-w-0 shrink gap-1.5 rounded-full px-4 text-base",
               glassClass,
             )}
             aria-label={`Session: ${label}`}
@@ -55,11 +56,17 @@ export function SessionMenu({ sessionId }: { sessionId: string }) {
             <DropdownMenuItem
               key={session.id}
               onClick={() => {
-                void navigate({ to: "/solve/$sessionId", params: { sessionId: session.id } });
+                // Switching sessions changes this screen in place, as a segmented control does:
+                // the entry is replaced, so there's no slide and no extra step back.
+                void navigate({
+                  to: "/solve/$sessionId",
+                  params: { sessionId: session.id },
+                  replace: true,
+                });
               }}
             >
               <Pin aria-hidden="true" />
-              {sessionLabel(session.id)}
+              <span className="min-w-0 truncate">{sessionLabel(session.id)}</span>
             </DropdownMenuItem>
           ))}
         </DropdownMenuGroup>

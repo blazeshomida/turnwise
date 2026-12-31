@@ -13,7 +13,7 @@ function useBackToTimer(sessionId: string) {
   return () => void navigate({ to: "/solve/$sessionId", params: { sessionId } });
 }
 
-/** /solve/sessions: every session, grouped by event, over the last-used timer. */
+/** /solve/sessions: every session, grouped by event, over the last-used timer. Long names wrap. */
 export function SessionsSheet() {
   const close = useBackToTimer(lastUsedSessionId);
   return (
@@ -27,6 +27,8 @@ export function SessionsSheet() {
             key={session.id}
             to="/solve/$sessionId"
             params={{ sessionId: session.id }}
+            // Picking a session replaces the sheet's entry, so back doesn't reopen the sheet.
+            replace
             description={session.pinned ? "Pinned" : undefined}
           >
             {sessionLabel(session.id)}

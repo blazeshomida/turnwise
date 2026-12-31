@@ -88,7 +88,7 @@ export function TimerScreen({ sessionId, children }: TimerScreenProps) {
       {timing ? null : (
         <header className="flex min-h-11 items-center justify-between gap-3 pt-4">
           <SessionMenu sessionId={sessionId} />
-          <div className="flex items-center gap-2">
+          <div className="flex flex-none items-center gap-2">
             <InsightsHistory sessionId={sessionId} />
             <WidgetsSheet />
             <SettingsLink />

@@ -2,15 +2,18 @@ import { Placeholder } from "@/shell/Placeholder";
 import { Screen } from "@/shell/Screen";
 import { SearchField } from "@/shell/SearchField";
 
-const scopes = ["All", "Library", "Solves"] as const;
+const scopes = ["All", "Cases", "Algorithms", "Sets", "Repertoires"] as const;
 
-/** /search: the Search tab's landing page, with the field at the top and its scopes. */
+/**
+ * /search: the Search tab searches the catalog (cases, algorithms, sets and
+ * repertoires). Solves are searched inside a session's History instead.
+ */
 export function SearchScreen() {
   return (
     <Screen title="Search">
       <div className="grid gap-3 pt-3">
-        <SearchField label="Search Turnwise" placeholder="Cases, algorithms and solves" />
-        <fieldset className="flex gap-2">
+        <SearchField label="Search the catalog" placeholder="Cases, algorithms, sets" />
+        <fieldset className="flex flex-wrap gap-2">
           <legend className="sr-only">Search scope</legend>
           {scopes.map((scope, index) => (
             <span
@@ -27,8 +30,8 @@ export function SearchScreen() {
         </fieldset>
       </div>
       <Placeholder
-        purpose="One search across the app: cases and algorithms in Library, and solves in every session, with recent searches before typing and results as you type."
-        actions={["Search by name, notation or time", "Change the scope", "Open a result"]}
+        purpose="Search the catalog: cases, algorithms, sets and your repertoires, with recent searches before typing and results as you type. Solves are searched from a session's History."
+        actions={["Search by case name or notation", "Change the scope", "Open a result"]}
       />
     </Screen>
   );

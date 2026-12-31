@@ -170,7 +170,11 @@ export function NavigationSheet({
     >
       {trigger && <Drawer.Trigger render={trigger} />}
       <Drawer.Portal container={container}>
-        <Drawer.Backdrop className={backdropClass} data-mobile-backdrop={variant} />
+        <Drawer.Backdrop
+          className={backdropClass}
+          data-mobile-backdrop={variant}
+          data-snap-points={detents ? "" : undefined}
+        />
         <Drawer.Viewport className="pointer-events-none fixed inset-0 z-41 flex items-end justify-center overflow-clip md:items-center md:p-6">
           <Drawer.Popup
             ref={popupRef}
@@ -286,7 +290,10 @@ function Grabber({ detents, onStep }: GrabberProps) {
  * runs at about 85% of the matching sheet's duration (the saved V2.5 fixture).
  */
 const backdropClass = cn(
-  "fixed inset-0 z-40 bg-black/48 opacity-[calc(1_-_var(--drawer-swipe-progress,0))]",
+  // It dims and lightly blurs the app behind. With detents it stays at 60% or more at the
+  // lowest one (Base UI's progress is 1 there) and fades fully only as the sheet closes;
+  // without detents it follows the drag down.
+  "fixed inset-0 z-40 bg-black/40 opacity-[calc(1_-_var(--drawer-swipe-progress,0))] backdrop-blur-[3px] data-snap-points:opacity-[calc(1_-_0.4*var(--drawer-swipe-progress,0))]",
   "transition-opacity duration-255 ease-out data-swiping:duration-0 data-[mobile-backdrop=full]:duration-323",
   "data-ending-style:opacity-0 data-ending-style:duration-187 data-ending-style:ease-in data-starting-style:opacity-0",
   "data-[mobile-backdrop=full]:data-ending-style:duration-238 motion-reduce:duration-0!",

@@ -53,7 +53,8 @@ export function RowAnchor({
   return (
     <Item render={<a {...props} />}>
       <ItemContent>
-        <ItemTitle>{children}</ItemTitle>
+        {/* Long titles wrap onto more lines, as in iOS lists, rather than being cut off. */}
+        <ItemTitle className="[overflow-wrap:anywhere] whitespace-normal">{children}</ItemTitle>
         {description ? <ItemDescription>{description}</ItemDescription> : null}
       </ItemContent>
       <ChevronRight aria-hidden="true" className="size-4 flex-none text-muted-foreground" />

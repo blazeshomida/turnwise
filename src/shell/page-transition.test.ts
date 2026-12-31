@@ -39,6 +39,12 @@ describe("page transitions", () => {
     expect(change("/library", 2, "/library/repertoires", 2)).toBe(false);
   });
 
+  it("switches sessions in place, even across history", () => {
+    expect(change("/solve/3x3-main", 1, "/solve/3x3-blind", 2)).toBe(false);
+    expect(change("/solve/3x3-blind", 2, "/solve/3x3-main", 1)).toBe(false);
+    expect(change("/solve/3x3-main", 1, "/solve/3x3-main/history", 2)).toEqual(["push"]);
+  });
+
   it("skips a change that keeps the path", () => {
     expect(change("/library", 1, "/library", 2)).toBe(false);
   });

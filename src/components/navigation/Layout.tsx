@@ -1,8 +1,10 @@
 import type { ComponentProps, CSSProperties, ReactNode, RefObject } from "react";
 
+import { Drawer } from "@base-ui/react/drawer";
 import { cn } from "cn";
 
 import { cornerSpringEase } from "./menu-motion";
+import { ChromeIndent, PageIndent } from "./SheetIndent";
 
 /** The action menus' spring as a CSS easing, for the transitions that move with them (ease-(--ease-corner-spring)). */
 const themeStyle: CSSProperties & Record<`--${string}`, string> = {
@@ -29,26 +31,31 @@ export function Layout({
   children,
 }: LayoutProps) {
   return (
+    // The theme root is black, as behind an iOS sheet: it shows round the page while a
+    // sheet pushes the page back.
     <div
       className={cn(
-        "min-h-dvh bg-background text-foreground",
+        "min-h-dvh bg-black text-foreground",
         dark ? "dark scheme-dark" : "scheme-light",
-        className,
       )}
       style={themeStyle}
     >
-      {/* The page clears the safe areas and leaves room below for the floating chrome (72px + 24px). */}
-      <div
-        className={cn(
-          "mx-auto min-h-dvh max-w-xl pt-[env(safe-area-inset-top,0px)] pr-[max(20px,env(safe-area-inset-right,0px))] pb-[calc(96px_+_env(safe-area-inset-bottom,0px))] pl-[max(20px,env(safe-area-inset-left,0px))]",
-          frameClassName,
-        )}
-      >
-        {header}
-        <main>{children}</main>
-        {footer}
-      </div>
-      <div ref={portalContainer} />
+      <Drawer.Provider>
+        <PageIndent className={className}>
+          {/* The page clears the safe areas and leaves room below for the floating chrome (72px + 24px). */}
+          <div
+            className={cn(
+              "mx-auto min-h-dvh max-w-xl pt-[env(safe-area-inset-top,0px)] pr-[max(20px,env(safe-area-inset-right,0px))] pb-[calc(96px_+_env(safe-area-inset-bottom,0px))] pl-[max(20px,env(safe-area-inset-left,0px))]",
+              frameClassName,
+            )}
+          >
+            {header}
+            <main>{children}</main>
+          </div>
+        </PageIndent>
+        {footer ? <ChromeIndent>{footer}</ChromeIndent> : null}
+        <div ref={portalContainer} />
+      </Drawer.Provider>
     </div>
   );
 }
