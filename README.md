@@ -1,0 +1,28 @@
+# Turnwise
+
+A speedcubing app: a timer with sessions (Solve), case practice and trainers (Train), and an algorithm catalog with your own repertoires (Library), plus Tools and Settings. The first slice is 3x3, as an installable web app.
+
+This is the navigation shell: every screen in the route tree exists, most as placeholders that say what they will hold. Solve has its planned layout (session button, Insights and History capsule, scramble and timer, Widgets button) with a placeholder stopwatch.
+
+The shell started from the Linear-style todo template in [UI Lab](https://github.com/blazeshomida/ui_lab): a floating glass tab bar with Solve, Train and Library, More with Tools and Settings, customizable tabs, and a round action button that grows into its menu.
+
+## Getting started
+
+Use Node 24 and pnpm 11.25.0.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm dev
+```
+
+Run `pnpm run ready` for formatting, linting, type checking, tests and a production build.
+
+## Routes
+
+| Area     | Routes                                                                                                                                                                 |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Solve    | `/solve` (last-used timer), `/solve/sessions`, `/solve/$sessionId`, `/settings`, `/history`, `/solves/$solveId`, `/stats` under it, `/solve/stats/$eventId`            |
+| Train    | `/train`, `/train/practice/new`, `/train/session/$trainingId` and `/summary`, `/train/trainers` and `/$trainerId`, `/train/history`                                    |
+| Library  | `/library`, `/library/puzzles/$puzzleId`, `/library/sets/$setId`, `/library/cases/$caseId`, `/library/repertoires`, `/new`, `/$repertoireId`, `/library/my-algorithms` |
+| Tools    | `/tools`, `/tools/timer`, `/tools/scrambles`, `/tools/reconstruct`, `/tools/visualize`                                                                                 |
+| Settings | `/settings`, `/settings/tabs`                                                                                                                                          |

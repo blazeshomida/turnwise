@@ -1,0 +1,42 @@
+import { createRoute, createRouter, redirect } from "@tanstack/react-router";
+
+import { routerBasepath } from "./app-path";
+import { libraryTree } from "./routes/library";
+import { rootRoute } from "./routes/root";
+import { settingsTree } from "./routes/settings";
+import { solveTree } from "./routes/solve";
+import { toolsTree } from "./routes/tools";
+import { trainTree } from "./routes/train";
+
+/**
+ * / opens Solve on first launch, then the last area used.
+ * Remembering the last area comes later; for now it always opens Solve.
+ */
+export function homeRedirect() {
+  return redirect({ to: "/solve", replace: true });
+}
+
+const homeRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/",
+  beforeLoad: () => {
+    throw homeRedirect();
+  },
+});
+
+export const routeTree = rootRoute.addChildren([
+  homeRoute,
+  solveTree,
+  trainTree,
+  libraryTree,
+  toolsTree,
+  settingsTree,
+]);
+
+export const router = createRouter({ routeTree, basepath: routerBasepath });
+
+declare module "@tanstack/react-router" {
+  interface Register {
+    router: typeof router;
+  }
+}
