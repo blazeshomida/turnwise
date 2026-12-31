@@ -141,7 +141,7 @@ export function TabBar<D extends NavigationDestination>({
 
   return (
     // The floating chrome: the bar grows upward into the More menu, and the screen's action sits beside it.
-    <LayoutFooter ref={setChrome}>
+    <LayoutFooter ref={setChrome} className="[view-transition-name:tab-bar]">
       {/* The footer is the action menu's anchor and keeps its size; the row inside it
           shrinks, blurs and fades while that menu grows out of the whole chrome. */}
       <motion.div

@@ -7,6 +7,7 @@ import { Layout } from "@/components/navigation/Layout";
 import { TabBar } from "@/components/navigation/TabBar";
 import { WidgetsMenu } from "@/screens/solve/WidgetsMenu";
 import { HistorySearchLink, LibrarySearchLink } from "@/shell/SearchLink";
+import { useEdgeSwipeBack } from "@/shell/use-edge-swipe-back";
 
 import { AppContext } from "./app-context";
 import { CustomizeSheet } from "./CustomizeNavigation";
@@ -78,6 +79,7 @@ export function AppShell() {
     (onNavigate: () => void) => router.subscribe("onResolved", onNavigate),
     [router],
   );
+  useEdgeSwipeBack();
   const chromeHidden = timing || fullscreen;
   return (
     <AppContext value={context}>

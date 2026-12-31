@@ -146,3 +146,64 @@
 @utility focus-outline-inset {
   @apply focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid;
 }
+
+/*
+ * Page pushes, as on iOS: a new page slides in from the right over the old one,
+ * which drifts left and dims; going back reverses it. The tab bar stays still.
+ * The types come from pageTransitionTypes in src/shell/page-transition.ts.
+ */
+::view-transition-group(tab-bar) {
+  animation: none;
+}
+::view-transition-old(tab-bar) {
+  display: none;
+}
+::view-transition-new(tab-bar) {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:active-view-transition-type(push, pop)::view-transition-old(root),
+  html:active-view-transition-type(push, pop)::view-transition-new(root) {
+    mix-blend-mode: normal;
+    animation-duration: 420ms;
+    animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+    animation-fill-mode: both;
+  }
+  html:active-view-transition-type(push)::view-transition-old(root) {
+    animation-name: page-under-out;
+  }
+  html:active-view-transition-type(push)::view-transition-new(root) {
+    animation-name: page-in-right;
+  }
+  html:active-view-transition-type(pop)::view-transition-old(root) {
+    z-index: 1;
+    animation-name: page-out-right;
+  }
+  html:active-view-transition-type(pop)::view-transition-new(root) {
+    animation-name: page-under-in;
+  }
+}
+
+@keyframes page-in-right {
+  from {
+    transform: translateX(100%);
+  }
+}
+@keyframes page-out-right {
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes page-under-out {
+  to {
+    transform: translateX(-30%);
+    filter: brightness(0.9);
+  }
+}
+@keyframes page-under-in {
+  from {
+    transform: translateX(-30%);
+    filter: brightness(0.9);
+  }
+}
