@@ -159,6 +159,10 @@ export function MorphMenuPopup({
     // Layout sizes, not the bounding box: a source that shrinks away while the menu is open
     // still folds the menu back to its resting size.
     const from = { w: origin.offsetWidth, h: origin.offsetHeight };
+    // A bottom-center menu is as wide as its source. Set that width before measuring, so the
+    // open height is right on the first frame even when rows' heights follow their width
+    // (Base UI's --anchor-width can arrive a frame later, and a late resize would cut the spring).
+    if (corner === "bottom-center") content.style.width = px(from.w);
     const to = { w: content.offsetWidth, h: content.offsetHeight };
     const rows = morphRows(content);
     if (reduceMotion) {
@@ -168,10 +172,7 @@ export function MorphMenuPopup({
       return;
     }
     if (corner === "bottom-center") {
-      // The More menu is as wide as the bar. Its rows take the anchor's width only
-      // once Base UI has measured it, which can be after this first frame.
-      const opened = { w: from.w, h: to.h };
-      animatePinch(animate, open, { popup, content, rows, from, to: opened, radius });
+      animatePinch(animate, open, { popup, content, rows, from, to, radius });
       return;
     }
     if (open) {
@@ -210,10 +211,11 @@ export function MorphMenuPopup({
     const content = contentRef.current;
     const origin = resolveSource(source);
     if (!open || !popup || !content || !origin) return undefined;
-    const openSize = () => ({
-      w: corner === "bottom-center" ? origin.offsetWidth : content.offsetWidth,
-      h: content.offsetHeight,
-    });
+    const openSize = () => {
+      if (corner !== "bottom-center") return { w: content.offsetWidth, h: content.offsetHeight };
+      content.style.width = px(origin.offsetWidth);
+      return { w: origin.offsetWidth, h: content.offsetHeight };
+    };
     let last = openSize();
     const observer = new ResizeObserver(() => {
       const next = openSize();

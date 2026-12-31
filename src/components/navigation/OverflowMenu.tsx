@@ -148,8 +148,8 @@ export function OverflowMenu<D extends NavigationDestination>({
             radius={32}
             // The bar's own shadow, so the open menu reads as the bar grown taller.
             className="shadow-[0_8px_24px_rgb(0_0_0/12%)]"
-            // As wide as the bar; the list scrolls past the space kept above the menu.
-            contentClassName="flex max-h-[calc(100dvh-100px)] w-(--anchor-width) flex-col p-2.5"
+            // MorphMenuPopup makes it as wide as the bar; the list scrolls past the space kept above it.
+            contentClassName="flex max-h-[calc(100dvh-100px)] flex-col p-2.5"
             aria-label="All destinations"
             finalFocus={more}
             onFocus={focusCurrent}

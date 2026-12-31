@@ -48,7 +48,7 @@ export function WidgetsMenu({ open, onOpenChange, chrome }: ScreenActionControl)
             corner="bottom-center"
             radius={32}
             className="shadow-[0_8px_24px_rgb(0_0_0/12%)]"
-            contentClassName="w-(--anchor-width) p-2.5"
+            contentClassName="p-2.5"
             aria-label="Widgets"
             finalFocus={triggerRef}
           >
