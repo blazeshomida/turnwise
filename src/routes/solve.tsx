@@ -1,8 +1,13 @@
 import { createRoute, Outlet, redirect } from "@tanstack/react-router";
 
-import { EventStatsScreen, HistoryScreen, SessionStatsScreen } from "@/screens/solve/pages";
+import { EventStatsScreen } from "@/screens/solve/pages";
 import { lastUsedSessionId } from "@/screens/solve/sessions";
-import { SessionSettingsSheet, SolveDetailSheet } from "@/screens/solve/sheets";
+import {
+  HistorySheet,
+  InsightsSheet,
+  SessionSettingsSheet,
+  SolveDetailSheet,
+} from "@/screens/solve/sheets";
 import { SessionsOverTimer, TimerLayout } from "@/screens/solve/timer-routes";
 
 import { rootRoute } from "./root";
@@ -45,7 +50,7 @@ const sessionRoute = createRoute({
   component: Outlet,
 });
 
-/** A pathless layout: the timer, with its sheet routes rendered over it. */
+/** A pathless layout: the timer, with its sheet routes (settings, solve detail, History, Insights) over it. */
 const timerRoute = createRoute({
   getParentRoute: () => sessionRoute,
   id: "timer",
@@ -68,15 +73,15 @@ const solveDetailRoute = createRoute({
 });
 
 const historyRoute = createRoute({
-  getParentRoute: () => sessionRoute,
+  getParentRoute: () => timerRoute,
   path: "history",
-  component: HistoryScreen,
+  component: HistorySheet,
 });
 
-const sessionStatsRoute = createRoute({
-  getParentRoute: () => sessionRoute,
+const insightsRoute = createRoute({
+  getParentRoute: () => timerRoute,
   path: "stats",
-  component: SessionStatsScreen,
+  component: InsightsSheet,
 });
 
 export const solveTree = solveRoute.addChildren([
@@ -84,8 +89,12 @@ export const solveTree = solveRoute.addChildren([
   sessionsRoute,
   eventStatsRoute,
   sessionRoute.addChildren([
-    timerRoute.addChildren([timerIndexRoute, sessionSettingsRoute, solveDetailRoute]),
-    historyRoute,
-    sessionStatsRoute,
+    timerRoute.addChildren([
+      timerIndexRoute,
+      sessionSettingsRoute,
+      solveDetailRoute,
+      historyRoute,
+      insightsRoute,
+    ]),
   ]),
 ]);

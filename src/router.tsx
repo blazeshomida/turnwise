@@ -43,7 +43,7 @@ declare module "@tanstack/react-router" {
   interface StaticDataRouteOption {
     /** A full-screen run (practice or trainer): the tab bar steps aside. */
     fullscreen?: boolean;
-    /** The round button beside the tab bar; on the Solve timer it is the Widgets toggle. */
-    screenAction?: "widgets";
+    /** The round button beside the tab bar: Widgets on the Solve timer, Search in Library. */
+    screenAction?: "widgets" | "search";
   }
 }

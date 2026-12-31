@@ -71,3 +71,39 @@ export function SolveDetailSheet() {
     </RouteSheet>
   );
 }
+
+/** /solve/$sessionId/history: the session's solves, newest first, as a sheet over the timer. */
+export function HistorySheet() {
+  const { sessionId } = sessionApi.useParams();
+  const close = useBackToTimer(sessionId);
+  return (
+    <RouteSheet title="History" onClosed={close}>
+      <Placeholder
+        purpose={`Solves in ${sessionLabel(sessionId)}, newest first, with penalties and rolling averages. Later: favourites and search by note.`}
+        actions={["Filter", "Select several", "Delete", "Open a solve"]}
+      >
+        <RowLink to="/solve/$sessionId/solves/$solveId" params={{ sessionId, solveId: "1" }}>
+          A sample solve
+        </RowLink>
+      </Placeholder>
+    </RouteSheet>
+  );
+}
+
+/** /solve/$sessionId/stats: Insights for one session, as a sheet over the timer. */
+export function InsightsSheet() {
+  const { sessionId } = sessionApi.useParams();
+  const close = useBackToTimer(sessionId);
+  return (
+    <RouteSheet title="Insights" onClosed={close}>
+      <Placeholder
+        purpose="Bests, averages, distribution and trend, with a window picker: lifetime, calendar period, rolling period or last N."
+        actions={["Change the window", "Switch to the whole event", "Choose pinned stats"]}
+      >
+        <RowLink to="/solve/stats/$eventId" params={{ eventId: "3x3" }}>
+          All 3x3 sessions
+        </RowLink>
+      </Placeholder>
+    </RouteSheet>
+  );
+}

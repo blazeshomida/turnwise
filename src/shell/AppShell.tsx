@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 
 import { Layout } from "@/components/navigation/Layout";
 import { TabBar } from "@/components/navigation/TabBar";
+import { SearchAction } from "@/screens/library/SearchAction";
 import { WidgetsMenu } from "@/screens/solve/WidgetsMenu";
 
 import { AppContext } from "./app-context";
@@ -46,8 +47,10 @@ export function AppShell() {
   const fullscreen = useMatches({
     select: (matches) => matches.some((match) => match.staticData.fullscreen === true),
   });
-  const widgets = useMatches({
-    select: (matches) => matches.some((match) => match.staticData.screenAction === "widgets"),
+  // The deepest route that names a round action decides it.
+  const screenAction = useMatches({
+    select: (matches) =>
+      matches.findLast((match) => match.staticData.screenAction)?.staticData.screenAction,
   });
   const destination = destinationForPath(pathname);
   const [appearance, setAppearance] = useState<Appearance>("system");
@@ -95,7 +98,13 @@ export function AppShell() {
                 void router.navigate({ to: item.to });
               }}
               subscribeToNavigation={subscribeToNavigation}
-              renderAction={(control) => (widgets ? <WidgetsMenu {...control} /> : null)}
+              renderAction={(control) =>
+                screenAction === "widgets" ? (
+                  <WidgetsMenu {...control} />
+                ) : screenAction === "search" ? (
+                  <SearchAction {...control} />
+                ) : null
+              }
               Editor={CustomizeSheet}
               portalContainer={portalContainer}
             />

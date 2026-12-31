@@ -2,7 +2,7 @@
 const topFace = Array.from({ length: 9 }, (_, index) => index);
 
 const cardClass =
-  "flex aspect-square flex-col justify-between rounded-[18px] bg-foreground/5 p-3 text-start";
+  "flex aspect-[5/4] flex-col justify-between rounded-[18px] bg-foreground/5 p-3 text-start";
 
 /** The compact puzzle preview shows the top face only, not a net. */
 export function TopFacePreview() {
@@ -33,6 +33,16 @@ export function AveragesCard() {
           </span>
         ))}
       </span>
+    </span>
+  );
+}
+
+/** A widget slot that isn't built yet. */
+export function PlaceholderWidget({ title }: { title: string }) {
+  return (
+    <span className={cardClass}>
+      <span className="text-xs font-medium text-muted-foreground">{title}</span>
+      <span className="text-xs text-muted-foreground">Coming later</span>
     </span>
   );
 }

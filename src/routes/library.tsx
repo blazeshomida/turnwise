@@ -24,7 +24,11 @@ function validateCaseSearch(search: Record<string, unknown>) {
   return { set: optionalText(search["set"]), repertoire: optionalText(search["repertoire"]) };
 }
 
-const libraryRoute = createRoute({ getParentRoute: () => rootRoute, path: "library" });
+const libraryRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "library",
+  staticData: { screenAction: "search" },
+});
 
 const catalogRoute = createRoute({
   getParentRoute: () => libraryRoute,

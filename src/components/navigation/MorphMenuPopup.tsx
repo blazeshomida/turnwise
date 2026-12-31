@@ -28,10 +28,17 @@ import {
 } from "./menu-motion";
 import { glassClass } from "./styles";
 
+function resolveSource(source: MorphMenuPopupProps["source"]): HTMLElement | null {
+  return source instanceof HTMLElement || source === null ? source : source.current;
+}
+
 interface MorphMenuPopupProps {
   open: boolean;
-  /** The element the menu grows out of; its size is the surface's first frame. */
-  source: RefObject<HTMLElement | null>;
+  /**
+   * The element the menu grows out of; its size is the surface's first frame.
+   * A ref, or the element itself when it reaches the menu through render props.
+   */
+  source: RefObject<HTMLElement | null> | HTMLElement | null;
   /**
    * Where the surface grows from. The action menus grow out of a corner; the
    * More menu grows up from the bar's bottom centre, pinching first.
@@ -147,7 +154,7 @@ export function MorphMenuPopup({
   useLayoutEffect(() => {
     const popup = scope.current;
     const content = contentRef.current;
-    const origin = source.current;
+    const origin = resolveSource(source);
     if (!popup || !content || !origin) return;
     // Layout sizes, not the bounding box: a source that shrinks away while the menu is open
     // still folds the menu back to its resting size.
@@ -201,7 +208,7 @@ export function MorphMenuPopup({
   useLayoutEffect(() => {
     const popup = scope.current;
     const content = contentRef.current;
-    const origin = source.current;
+    const origin = resolveSource(source);
     if (!open || !popup || !content || !origin) return undefined;
     const openSize = () => ({
       w: corner === "bottom-center" ? origin.offsetWidth : content.offsetWidth,

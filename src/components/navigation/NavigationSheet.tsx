@@ -71,15 +71,25 @@ export function NavigationSheet({
               aria-hidden="true"
               data-mobile-grabber=""
             />
-            {/* A compact centred header; its divider spans the sheet edge to edge. */}
+            {/*
+             * A compact centred header; its divider spans the sheet edge to edge. On touch
+             * screens the grabber and a downward drag dismiss the sheet, so the close button
+             * is visually hidden there but stays for keyboards and screen readers.
+             */}
             <header className="ms-[calc(-1_*_var(--sheet-pad-left))] me-[calc(-1_*_var(--sheet-pad-right))] grid flex-none grid-cols-[44px_1fr_44px] items-center gap-2 border-b border-border pr-(--sheet-pad-right) pb-4 pl-(--sheet-pad-left) text-center">
               <Drawer.Close
-                render={<Button variant="secondary" size="icon-lg" className="touch-target-44" />}
+                render={
+                  <Button
+                    variant="secondary"
+                    size="icon-lg"
+                    className="touch-target-44 pointer-coarse:sr-only pointer-coarse:focus-visible:not-sr-only"
+                  />
+                }
                 aria-label="Close sheet"
               >
                 <X aria-hidden="true" />
               </Drawer.Close>
-              <Drawer.Title className="text-base font-semibold">{title}</Drawer.Title>
+              <Drawer.Title className="col-start-2 text-base font-semibold">{title}</Drawer.Title>
               <span aria-hidden="true" />
               <Drawer.Description className="sr-only">{description}</Drawer.Description>
             </header>

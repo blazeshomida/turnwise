@@ -13,6 +13,18 @@ import { cn } from "cn";
 export const glassClass =
   "border border-border bg-popover/70 backdrop-blur-2xl backdrop-saturate-150 shadow-[0_8px_24px_rgb(0_0_0/12%)]";
 
+/**
+ * The 60px glass circle beside the bar: each screen's own action. It fades away
+ * while its menu or sheet takes the chrome's place.
+ */
+export const roundActionClass = cn(
+  "size-15 rounded-full text-foreground [&_svg:not([class*='size-'])]:size-5.5",
+  glassClass,
+  "focus-outline-inset focus-visible:border-transparent focus-visible:ring-0",
+  "transition-opacity duration-160 ease-[ease] hover:bg-popover/70 motion-reduce:duration-0 dark:hover:bg-popover/70",
+  "group-data-[create-open=true]/chrome:pointer-events-none group-data-[create-open=true]/chrome:opacity-0",
+);
+
 export const sectionLabelClass = "px-3 text-sm text-muted-foreground";
 
 /**

@@ -25,6 +25,11 @@ interface ActionControl {
   onOpenChange: (open: boolean) => void;
 }
 
+export interface ScreenActionControl extends ActionControl {
+  /** The whole bottom chrome (bar and action), for a menu that grows from all of it. */
+  chrome: HTMLElement | null;
+}
+
 interface TabBarProps<D extends NavigationDestination> {
   destination: D | undefined;
   destinations: readonly D[];
@@ -32,7 +37,7 @@ interface TabBarProps<D extends NavigationDestination> {
   renderLink: RenderNavigationLink<D>;
   onSelect: (destination: D) => void;
   subscribeToNavigation: (onNavigate: () => void) => () => void;
-  renderAction?: (control: ActionControl) => ReactNode;
+  renderAction?: (control: ScreenActionControl) => ReactNode;
   Editor?: ComponentType<ActionControl & { finalFocus: RefObject<HTMLButtonElement | null> }>;
   /** Where the More menu portals to, so it takes the app's theme. */
   portalContainer?: RefObject<HTMLElement | null> | undefined;
@@ -58,6 +63,8 @@ export function TabBar<D extends NavigationDestination>({
   const menuId = useId();
   const moreRef = useRef<HTMLButtonElement>(null);
   const anchorRef = useRef<HTMLDivElement>(null);
+  // State, not a ref: the screen's action reads the chrome while rendering.
+  const [chrome, setChrome] = useState<HTMLElement | null>(null);
   const trackRef = useRef<HTMLElement>(null);
   const [sheet, setSheet] = useState<MenuSheet | null>(null);
   // Customize closes the menu first; its sheet opens once focus is back on More.
@@ -124,7 +131,7 @@ export function TabBar<D extends NavigationDestination>({
 
   return (
     // The floating chrome: the bar grows upward into the More menu, and Create stays at the bottom beside it.
-    <LayoutFooter data-create-open={actionOpen}>
+    <LayoutFooter ref={setChrome} data-create-open={actionOpen}>
       {/* The anchor holds the bar's place in the row and its resting size, so Create stays
           put and the More menu grows out of the whole bar while the bar itself fades. */}
       <div
@@ -217,7 +224,7 @@ export function TabBar<D extends NavigationDestination>({
         renderLink={renderLink}
         onOpenSheet={Editor ? openSheet : undefined}
       />
-      {renderAction?.({ open: actionOpen, onOpenChange: setActionOpen })}
+      {renderAction?.({ open: actionOpen, onOpenChange: setActionOpen, chrome })}
       {Editor && (
         <Editor open={sheet === "customize"} onOpenChange={closeSheet} finalFocus={moreRef} />
       )}
