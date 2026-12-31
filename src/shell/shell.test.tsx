@@ -142,8 +142,18 @@ describe("every planned route", () => {
   });
 });
 
+describe("detail pages", () => {
+  it("opens a solve as a page, not over the timer", async () => {
+    const { html } = await render("/solve/3x3-main/solves/1");
+    expect(html).toMatch(/<h1[^>]*>Solve<\/h1>/);
+    expect(html).toContain('aria-label="Back to History"');
+    expect(html).not.toContain('aria-label="Start timer"');
+    expect(selectedSlots(html)).toEqual(['data-mobile-slot="solve" data-selected="true"']);
+  });
+});
+
 describe("sheets that are routes", () => {
-  it.each(["/solve/sessions", "/solve/3x3-main/settings", "/solve/3x3-main/solves/1"])(
+  it.each(["/solve/sessions", "/solve/3x3-main/settings"])(
     "keeps the timer under %s",
     async (path) => {
       const { html } = await render(path);

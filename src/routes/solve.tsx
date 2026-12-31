@@ -5,9 +5,10 @@ import {
   HistoryScreen,
   HistorySearchScreen,
   SessionStatsScreen,
+  SolveDetailScreen,
 } from "@/screens/solve/pages";
 import { lastUsedSessionId } from "@/screens/solve/sessions";
-import { SessionSettingsSheet, SolveDetailSheet } from "@/screens/solve/sheets";
+import { SessionSettingsSheet } from "@/screens/solve/sheets";
 import { SessionsOverTimer, TimerLayout } from "@/screens/solve/timer-routes";
 
 import { rootRoute } from "./root";
@@ -67,9 +68,9 @@ const sessionSettingsRoute = createRoute({
 });
 
 const solveDetailRoute = createRoute({
-  getParentRoute: () => timerRoute,
+  getParentRoute: () => sessionRoute,
   path: "solves/$solveId",
-  component: SolveDetailSheet,
+  component: SolveDetailScreen,
 });
 
 const historyRoute = createRoute({ getParentRoute: () => sessionRoute, path: "history" });
@@ -98,8 +99,9 @@ export const solveTree = solveRoute.addChildren([
   sessionsRoute,
   eventStatsRoute,
   sessionRoute.addChildren([
-    timerRoute.addChildren([timerIndexRoute, sessionSettingsRoute, solveDetailRoute]),
+    timerRoute.addChildren([timerIndexRoute, sessionSettingsRoute]),
     historyRoute.addChildren([historyIndexRoute, historySearchRoute]),
+    solveDetailRoute,
     sessionStatsRoute,
   ]),
 ]);

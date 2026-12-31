@@ -6,7 +6,7 @@ import { TimerScreen } from "./TimerScreen";
 
 const sessionApi = getRouteApi("/solve/$sessionId");
 
-/** The timer stays under its sheet routes: session settings and solve detail. */
+/** The timer stays under its sheet route, session settings. */
 export function TimerLayout() {
   const { sessionId } = sessionApi.useParams();
   return (

@@ -54,6 +54,40 @@ export function HistorySearchScreen() {
   );
 }
 
+/**
+ * /solve/$sessionId/solves/$solveId: one solve, as a page. Back returns to the
+ * list it opened from (usually History), or to History on a direct visit.
+ */
+export function SolveDetailScreen() {
+  const { sessionId } = sessionApi.useParams();
+  const onBack = useReturnClick();
+  return (
+    <Screen
+      title="Solve"
+      back={
+        <BackLink
+          to="/solve/$sessionId/history"
+          params={{ sessionId }}
+          label="History"
+          onClick={onBack}
+        />
+      }
+    >
+      <Placeholder
+        purpose="Time, scramble and its visual, penalty, timestamp and notes; later the reconstruction and phase splits."
+        actions={[
+          "Change the penalty",
+          "Add a note",
+          "Delete",
+          "Open the scramble in Reconstruction",
+        ]}
+      >
+        <RowLink to="/tools/reconstruct">Open in Reconstruction</RowLink>
+      </Placeholder>
+    </Screen>
+  );
+}
+
 /** /solve/$sessionId/stats: Insights for one session. */
 export function SessionStatsScreen() {
   const { sessionId } = sessionApi.useParams();
