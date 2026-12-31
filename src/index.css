@@ -151,6 +151,10 @@
  * Page pushes, as on iOS: a new page slides in from the right over the old one,
  * which drifts left and dims; going back reverses it. The tab bar stays still.
  * The types come from pageTransitionTypes in src/shell/page-transition.ts.
+ *
+ * The chrome takes its view-transition-name only while a transition runs: an
+ * element with that name is a backdrop root, so the blur behind its glass
+ * would see nothing of the page under it and the material would look clear.
  */
 ::view-transition-group(tab-bar) {
   animation: none;

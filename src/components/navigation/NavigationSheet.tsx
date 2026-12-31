@@ -65,8 +65,6 @@ function useCentered() {
 }
 
 interface FitProbeProps {
-  popup: RefObject<HTMLDivElement | null>;
-  content: RefObject<HTMLDivElement | null>;
   onFit: (height: string) => void;
 }
 
@@ -81,12 +79,18 @@ function measureFitHeight(sheet: HTMLElement, area: HTMLElement, bottomPadding: 
   return `${Math.ceil(above + area.scrollHeight + bottomPadding)}px`;
 }
 
-/** Measures the sheet's fitted height before it is painted, and again when its content resizes. */
-function FitProbe({ popup, content, onFit }: FitProbeProps) {
+/**
+ * Measures the sheet's fitted height before it is painted, and again when its
+ * content resizes. It finds the sheet and the content area from its own empty
+ * element: a parent's refs are not attached yet when a child's layout effect
+ * runs, so the sheet's own refs would still be empty here.
+ */
+function FitProbe({ onFit }: FitProbeProps) {
+  const probeRef = useRef<HTMLSpanElement>(null);
   useLayoutEffect(() => {
-    const sheet = popup.current;
-    const area = content.current;
-    if (!sheet || !area) return undefined;
+    const area = probeRef.current?.parentElement;
+    const sheet = area?.closest<HTMLElement>("[data-mobile-sheet]");
+    if (!area || !sheet) return undefined;
     // Read once, while the sheet is unsnapped: once it rests at a lower detent its
     // bottom padding also covers the part of the sheet below the screen.
     const bottomPadding = Number.parseFloat(getComputedStyle(sheet).paddingBottom) || 0;
@@ -98,8 +102,8 @@ function FitProbe({ popup, content, onFit }: FitProbeProps) {
     return () => {
       observer.disconnect();
     };
-  }, [content, onFit, popup]);
-  return null;
+  }, [onFit]);
+  return <span ref={probeRef} hidden />;
 }
 
 /** The next detent up, wrapping back to the shortest, for a tap on the grabber. */
@@ -129,7 +133,6 @@ export function NavigationSheet({
   children,
 }: NavigationSheetProps) {
   const popupRef = useRef<HTMLDivElement>(null);
-  const contentRef = useRef<HTMLDivElement>(null);
   const centered = useCentered();
   const fitsContent = fitContent;
   const [fitHeight, setFitHeight] = useState<string | null>(null);
@@ -226,14 +229,9 @@ export function NavigationSheet({
               )}
               <Drawer.Description className="sr-only">{description}</Drawer.Description>
             </header>
-            <Drawer.Content
-              ref={contentRef}
-              className="-mx-1 min-h-0 overflow-y-auto overscroll-contain px-1 pt-4 pb-1"
-            >
+            <Drawer.Content className="-mx-1 min-h-0 overflow-y-auto overscroll-contain px-1 pt-4 pb-1">
               {children}
-              {fitsContent && !centered && (
-                <FitProbe popup={popupRef} content={contentRef} onFit={onFit} />
-              )}
+              {fitsContent && !centered && <FitProbe onFit={onFit} />}
             </Drawer.Content>
           </Drawer.Popup>
         </Drawer.Viewport>

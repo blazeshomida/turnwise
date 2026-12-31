@@ -37,7 +37,7 @@ export function AppChrome({ activeId, placement, onPlacementChange }: AppChromeP
   const tabs = tabDestinations(preferences);
   if (placement === "sidebar") {
     return (
-      <div className="[view-transition-name:tab-bar]">
+      <div className="[:root:active-view-transition_&]:[view-transition-name:tab-bar]">
         <IosSidebar
           title="Turnwise"
           destinations={[...tabs, searchDestination, settings]}
@@ -62,10 +62,14 @@ export function AppChrome({ activeId, placement, onPlacementChange }: AppChromeP
   );
   if (placement === "top") {
     return (
-      <div className="fixed inset-x-0 top-[max(12px,env(safe-area-inset-top,0px))] z-20 flex justify-center px-3 [view-transition-name:tab-bar]">
+      <div className="fixed inset-x-0 top-[max(12px,env(safe-area-inset-top,0px))] z-20 flex justify-center px-3 [:root:active-view-transition_&]:[view-transition-name:tab-bar]">
         <div className="w-full max-w-lg">{bar}</div>
       </div>
     );
   }
-  return <LayoutFooter className="[view-transition-name:tab-bar]">{bar}</LayoutFooter>;
+  return (
+    <LayoutFooter className="[:root:active-view-transition_&]:[view-transition-name:tab-bar]">
+      {bar}
+    </LayoutFooter>
+  );
 }
