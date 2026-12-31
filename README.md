@@ -23,12 +23,12 @@ The app is a static SPA and runs on any static host. `vercel.json` sets up Verce
 
 ## Routes
 
-| Area     | Routes                                                                                                                                                                 |
-| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Solve    | `/solve` (last-used timer), `/solve/sessions`, `/solve/$sessionId`, `/settings`, `/history`, `/solves/$solveId`, `/stats` under it, `/solve/stats/$eventId`            |
-| Train    | `/train`, `/train/practice/new`, `/train/session/$trainingId` and `/summary`, `/train/trainers` and `/$trainerId`, `/train/history`                                    |
-| Library  | `/library`, `/library/puzzles/$puzzleId`, `/library/sets/$setId`, `/library/cases/$caseId`, `/library/repertoires`, `/new`, `/$repertoireId`, `/library/my-algorithms` |
-| Tools    | `/tools`, `/tools/timer`, `/tools/scrambles`, `/tools/reconstruct`, `/tools/visualize`                                                                                 |
-| Settings | `/settings`, `/settings/tabs`                                                                                                                                          |
+| Area     | Routes                                                                                                                                                                                    |
+| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Solve    | `/solve` (last-used timer), `/solve/sessions`, `/solve/$sessionId`, `/settings`, `/history` (and `/history/search`), `/solves/$solveId`, `/stats` under it, `/solve/stats/$eventId`       |
+| Train    | `/train`, `/train/practice/new`, `/train/session/$trainingId` and `/summary`, `/train/trainers` and `/$trainerId`, `/train/history`                                                       |
+| Library  | `/library`, `/library/puzzles/$puzzleId`, `/library/sets/$setId`, `/library/cases/$caseId`, `/library/repertoires`, `/new`, `/$repertoireId`, `/library/my-algorithms`, `/library/search` |
+| Tools    | `/tools`, `/tools/timer`, `/tools/scrambles`, `/tools/reconstruct`, `/tools/visualize`                                                                                                    |
+| Settings | `/settings`, `/settings/tabs`                                                                                                                                                             |
 
-On Solve, session settings and solve detail open as sheets over the timer (full screen on phones); History and Insights are pushed pages. Solve shows a round Widgets button beside the tab bar, and Library and History show a round Search button.
+On Solve, session settings and solve detail open as sheets over the timer (full screen on phones); History and Insights are pushed pages. Solve shows a round Widgets button beside the tab bar, and Library and History show a round Search button that opens that area's search page.

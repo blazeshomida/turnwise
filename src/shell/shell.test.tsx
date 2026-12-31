@@ -72,6 +72,16 @@ describe("Solve", () => {
     expect(html).not.toContain(`aria-label="${other}"`);
   });
 
+  it.each([
+    ["/library/search", "Back to Library"],
+    ["/solve/3x3-main/history/search", "Back to History"],
+  ])("shows %s as a pushed search page without a round action", async (path, back) => {
+    const { html } = await render(path);
+    expect(html).toContain(`aria-label="${back}"`);
+    expect(html).not.toContain('aria-label="Search"');
+    expect(html).not.toContain('aria-label="Widgets"');
+  });
+
   it("leaves the round action off tabs that have none", async () => {
     const { html } = await render("/train");
     expect(html).not.toContain('aria-label="Widgets"');
@@ -97,6 +107,7 @@ const placeholders = [
   ["/train/history", "Training history", "train"],
   ["/library", "Library", "library"],
   ["/library/puzzles/3x3", "3x3", "library"],
+  ["/library/search", "Search", "library"],
   ["/library/sets/oll", "OLL", "library"],
   ["/library/cases/pll-t?set=pll", "Case", "library"],
   ["/library/repertoires", "Library", "library"],

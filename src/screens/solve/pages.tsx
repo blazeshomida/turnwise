@@ -3,6 +3,7 @@ import { getRouteApi } from "@tanstack/react-router";
 import { BackLink, RowLink } from "@/shell/links";
 import { Placeholder } from "@/shell/Placeholder";
 import { Screen } from "@/shell/Screen";
+import { useReturnClick } from "@/shell/use-return";
 
 import { sessionLabel } from "./sessions";
 
@@ -25,6 +26,30 @@ export function HistoryScreen() {
           A sample solve
         </RowLink>
       </Placeholder>
+    </Screen>
+  );
+}
+
+/** /solve/$sessionId/history/search: search the session's solves. Back returns to History. */
+export function HistorySearchScreen() {
+  const { sessionId } = sessionApi.useParams();
+  const onBack = useReturnClick();
+  return (
+    <Screen
+      title="Search history"
+      back={
+        <BackLink
+          to="/solve/$sessionId/history"
+          params={{ sessionId }}
+          label="History"
+          onClick={onBack}
+        />
+      }
+    >
+      <Placeholder
+        purpose={`Search the solves in ${sessionLabel(sessionId)} by time, date, scramble or note.`}
+        actions={["Search", "Open a solve", "Clear the search"]}
+      />
     </Screen>
   );
 }

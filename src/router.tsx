@@ -1,5 +1,3 @@
-import type { SearchScope } from "./shell/SearchAction";
-
 import { createRoute, createRouter, redirect } from "@tanstack/react-router";
 
 import { routerBasepath } from "./app-path";
@@ -46,9 +44,10 @@ declare module "@tanstack/react-router" {
     /** A full-screen run (practice or trainer): the tab bar steps aside. */
     fullscreen?: boolean;
     /**
-     * The round button beside the tab bar: Widgets on the Solve timer, or Search
-     * with what that screen searches (Library, History).
+     * The round button beside the tab bar: Widgets on the Solve timer, Search on
+     * Library and History (each opens its own search page), or none to clear a
+     * parent's button, as on the search pages themselves.
      */
-    screenAction?: "widgets" | { search: SearchScope };
+    screenAction?: "widgets" | "library-search" | "history-search" | "none";
   }
 }
