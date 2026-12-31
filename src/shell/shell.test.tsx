@@ -77,11 +77,14 @@ describe("Solve", () => {
     expect(html).not.toContain('aria-label="Search"');
   });
 
-  it("shows event Insights as a pushed page without the Widgets button", async () => {
-    const { html } = await render("/solve/stats/3x3");
-    expect(html).toContain('aria-label="Back to Timer"');
-    expect(html).not.toContain('aria-label="Widgets"');
-  });
+  it.each(["/solve/3x3-main/history", "/solve/3x3-main/stats", "/solve/stats/3x3"])(
+    "shows %s as a pushed page without the Widgets button",
+    async (path) => {
+      const { html } = await render(path);
+      expect(html).toContain('aria-label="Back to Timer"');
+      expect(html).not.toContain('aria-label="Widgets"');
+    },
+  );
 });
 
 const placeholders = [
@@ -128,15 +131,12 @@ describe("every planned route", () => {
 });
 
 describe("sheets that are routes", () => {
-  it.each([
-    "/solve/sessions",
-    "/solve/3x3-main/settings",
-    "/solve/3x3-main/solves/1",
-    "/solve/3x3-main/history",
-    "/solve/3x3-main/stats",
-  ])("keeps the timer under %s", async (path) => {
-    const { html } = await render(path);
-    expect(html).toContain('aria-label="Start timer"');
-    expect(selectedSlots(html)).toEqual(['data-mobile-slot="solve" data-selected="true"']);
-  });
+  it.each(["/solve/sessions", "/solve/3x3-main/settings", "/solve/3x3-main/solves/1"])(
+    "keeps the timer under %s",
+    async (path) => {
+      const { html } = await render(path);
+      expect(html).toContain('aria-label="Start timer"');
+      expect(selectedSlots(html)).toEqual(['data-mobile-slot="solve" data-selected="true"']);
+    },
+  );
 });

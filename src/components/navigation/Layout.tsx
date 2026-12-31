@@ -35,7 +35,7 @@ export function Layout({ dark, portalContainer, header, footer, children }: Layo
     </div>
   );
 }
-export function LayoutFooter(props: ComponentProps<"footer"> & { "data-create-open"?: boolean }) {
+export function LayoutFooter(props: ComponentProps<"footer">) {
   return (
     <footer
       {...props}

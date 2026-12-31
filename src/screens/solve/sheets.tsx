@@ -1,4 +1,4 @@
-import { getRouteApi, useNavigate } from "@tanstack/react-router";
+import { getRouteApi, useCanGoBack, useNavigate, useRouter } from "@tanstack/react-router";
 
 import { RowLink } from "@/shell/links";
 import { Placeholder } from "@/shell/Placeholder";
@@ -11,6 +11,17 @@ const sessionApi = getRouteApi("/solve/$sessionId");
 function useBackToTimer(sessionId: string) {
   const navigate = useNavigate();
   return () => void navigate({ to: "/solve/$sessionId", params: { sessionId } });
+}
+
+/**
+ * A solve can open from the timer or from History, so closing it goes back to
+ * where it opened. Opened from a link with nowhere to go back to, it closes to the timer.
+ */
+function useBackFromSolve(sessionId: string) {
+  const router = useRouter();
+  const canGoBack = useCanGoBack();
+  const toTimer = useBackToTimer(sessionId);
+  return () => (canGoBack ? router.history.back() : toTimer());
 }
 
 /** /solve/sessions: every session, grouped by event, over the last-used timer. */
@@ -54,7 +65,7 @@ export function SessionSettingsSheet() {
 /** /solve/$sessionId/solves/$solveId: one solve. */
 export function SolveDetailSheet() {
   const { sessionId } = sessionApi.useParams();
-  const close = useBackToTimer(sessionId);
+  const close = useBackFromSolve(sessionId);
   return (
     <RouteSheet title="Solve" onClosed={close}>
       <Placeholder
@@ -67,42 +78,6 @@ export function SolveDetailSheet() {
         ]}
       >
         <RowLink to="/tools/reconstruct">Open in Reconstruction</RowLink>
-      </Placeholder>
-    </RouteSheet>
-  );
-}
-
-/** /solve/$sessionId/history: the session's solves, newest first, as a sheet over the timer. */
-export function HistorySheet() {
-  const { sessionId } = sessionApi.useParams();
-  const close = useBackToTimer(sessionId);
-  return (
-    <RouteSheet title="History" onClosed={close}>
-      <Placeholder
-        purpose={`Solves in ${sessionLabel(sessionId)}, newest first, with penalties and rolling averages. Later: favourites and search by note.`}
-        actions={["Filter", "Select several", "Delete", "Open a solve"]}
-      >
-        <RowLink to="/solve/$sessionId/solves/$solveId" params={{ sessionId, solveId: "1" }}>
-          A sample solve
-        </RowLink>
-      </Placeholder>
-    </RouteSheet>
-  );
-}
-
-/** /solve/$sessionId/stats: Insights for one session, as a sheet over the timer. */
-export function InsightsSheet() {
-  const { sessionId } = sessionApi.useParams();
-  const close = useBackToTimer(sessionId);
-  return (
-    <RouteSheet title="Insights" onClosed={close}>
-      <Placeholder
-        purpose="Bests, averages, distribution and trend, with a window picker: lifetime, calendar period, rolling period or last N."
-        actions={["Change the window", "Switch to the whole event", "Choose pinned stats"]}
-      >
-        <RowLink to="/solve/stats/$eventId" params={{ eventId: "3x3" }}>
-          All 3x3 sessions
-        </RowLink>
       </Placeholder>
     </RouteSheet>
   );

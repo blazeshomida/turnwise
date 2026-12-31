@@ -43,6 +43,14 @@ interface TabBarProps<D extends NavigationDestination> {
   portalContainer?: RefObject<HTMLElement | null> | undefined;
 }
 
+/** How a menu's source shrinks, blurs and fades while the menu takes its place. */
+function sourceMotion(hidden: boolean, reduceMotion: boolean | null) {
+  if (reduceMotion) return { animate: { opacity: hidden ? 0 : 1 }, transition: reducedFade };
+  return hidden
+    ? { animate: sourceHidden, transition: sourceOut }
+    : { animate: sourceShown, transition: sourceIn };
+}
+
 export function TabBar<D extends NavigationDestination>({
   destination,
   destinations,
@@ -69,8 +77,10 @@ export function TabBar<D extends NavigationDestination>({
   const [sheet, setSheet] = useState<MenuSheet | null>(null);
   // Customize closes the menu first; its sheet opens once focus is back on More.
   const pendingSheet = useRef<MenuSheet | null>(null);
-  // While either menu takes the chrome's place, the bar shrinks, blurs and fades.
-  const barHidden = menuOpen || actionOpen;
+  // A menu takes the place of what it grows from: More's the bar, the screen action's the
+  // whole chrome (bar and action). That source shrinks, blurs and fades on one motion.
+  const barMotion = sourceMotion(menuOpen, reduceMotion);
+  const chromeMotion = sourceMotion(actionOpen, reduceMotion);
 
   const indicator = (
     <motion.span
@@ -130,87 +140,97 @@ export function TabBar<D extends NavigationDestination>({
   }
 
   return (
-    // The floating chrome: the bar grows upward into the More menu, and Create stays at the bottom beside it.
-    <LayoutFooter ref={setChrome} data-create-open={actionOpen}>
-      {/* The anchor holds the bar's place in the row and its resting size, so Create stays
-          put and the More menu grows out of the whole bar while the bar itself fades. */}
-      <div
-        ref={anchorRef}
-        // Three tabs plus More at 72px each, shrinking to fit narrow screens.
-        className="relative h-15 w-[298px] min-w-0 flex-[0_1_auto]"
+    // The floating chrome: the bar grows upward into the More menu, and the screen's action sits beside it.
+    <LayoutFooter ref={setChrome}>
+      {/* The footer is the action menu's anchor and keeps its size; the row inside it
+          shrinks, blurs and fades while that menu grows out of the whole chrome. */}
+      <motion.div
+        className="flex w-full min-w-0 origin-bottom items-end justify-center gap-2"
+        inert={actionOpen}
+        initial={false}
+        {...chromeMotion}
       >
-        <motion.div
-          // While Create's menu is open the bar can't be pressed; while More's is, the
-          // open menu stands in for it, so the faded bar leaves the tab order.
-          className="absolute inset-0 origin-bottom group-data-[create-open=true]/chrome:pointer-events-none"
-          inert={menuOpen}
-          initial={false}
-          // A menu takes the chrome's place: the bar shrinks, blurs and fades while it grows.
-          animate={
-            reduceMotion ? { opacity: barHidden ? 0 : 1 } : barHidden ? sourceHidden : sourceShown
-          }
-          transition={reduceMotion ? reducedFade : barHidden ? sourceOut : sourceIn}
+        {/* The anchor holds the bar's place in the row and its resting size, so Create stays
+          put and the More menu grows out of the whole bar while the bar itself fades. */}
+        <div
+          ref={anchorRef}
+          // Three tabs plus More at 72px each, shrinking to fit narrow screens.
+          className="relative h-15 w-[298px] min-w-0 flex-[0_1_auto]"
         >
-          <div
-            // The glass sits on the frame's bottom edge, centred.
-            className={cn(
-              "absolute inset-x-0 bottom-0 isolate mx-auto h-15 w-full overflow-hidden rounded-[30px]",
-              glassClass,
-            )}
+          <motion.div
+            // While Create's menu is open the bar can't be pressed; while More's is, the
+            // open menu stands in for it, so the faded bar leaves the tab order.
+            className="absolute inset-0 origin-bottom"
+            inert={menuOpen}
+            initial={false}
+            {...barMotion}
           >
-            <LayoutGroup id={layoutGroupId}>
-              <nav
-                ref={trackRef}
-                aria-label="Mobile destinations"
-                // Vertical swipes still scroll the page; sideways ones scrub across the tabs (bar-scrub.ts).
-                className="absolute inset-x-1 bottom-1 isolate grid h-12.5 touch-pan-y grid-cols-4 select-none"
-                data-scrubbing={scrub.active}
-                {...scrub.handlers}
-              >
-                {tabs.map((tab) => {
-                  const { id, label, icon: Icon } = tab;
-                  return (
-                    <Fragment key={id}>
-                      {renderLink(tab, {
-                        className: slotClass,
-                        "data-mobile-slot": id,
-                        "data-selected": activeSlot === id,
-                        "data-scrub-over": scrub.over === id,
-                        children: (
-                          <>
-                            {activeSlot === id && slotIndicator}
-                            <Icon aria-hidden="true" strokeWidth={1.8} className={slotIconClass} />
-                            <span className="sr-only">{label}</span>
-                          </>
-                        ),
-                      })}
-                    </Fragment>
-                  );
-                })}
-                <MoreButton
-                  ref={moreRef}
-                  current={activeSlot === "more" ? destination : undefined}
-                  // The indicator stays on the route's slot until a new destination is chosen.
-                  indicator={activeSlot === "more" ? slotIndicator : null}
-                  scrubOver={scrub.over === "more"}
-                  open={menuOpen}
-                  menuId={menuId}
-                  onToggle={() => setMenuOpen((open) => !open)}
-                />
-                {scrub.active ? (
-                  <motion.span
-                    aria-hidden="true"
-                    // Its pill radius is set inline, because the track it sits in has none.
-                    className={cn(indicatorClass, "inset-y-0 left-0")}
-                    data-mobile-scrub-indicator=""
-                    style={{ x: scrub.left, width: scrub.width, borderRadius: 999 }}
+            <div
+              // The glass sits on the frame's bottom edge, centred.
+              className={cn(
+                "absolute inset-x-0 bottom-0 isolate mx-auto h-15 w-full overflow-hidden rounded-[30px]",
+                glassClass,
+              )}
+            >
+              <LayoutGroup id={layoutGroupId}>
+                <nav
+                  ref={trackRef}
+                  aria-label="Mobile destinations"
+                  // Vertical swipes still scroll the page; sideways ones scrub across the tabs (bar-scrub.ts).
+                  className="absolute inset-x-1 bottom-1 isolate grid h-12.5 touch-pan-y grid-cols-4 select-none"
+                  data-scrubbing={scrub.active}
+                  {...scrub.handlers}
+                >
+                  {tabs.map((tab) => {
+                    const { id, label, icon: Icon } = tab;
+                    return (
+                      <Fragment key={id}>
+                        {renderLink(tab, {
+                          className: slotClass,
+                          "data-mobile-slot": id,
+                          "data-selected": activeSlot === id,
+                          "data-scrub-over": scrub.over === id,
+                          children: (
+                            <>
+                              {activeSlot === id && slotIndicator}
+                              <Icon
+                                aria-hidden="true"
+                                strokeWidth={1.8}
+                                className={slotIconClass}
+                              />
+                              <span className="sr-only">{label}</span>
+                            </>
+                          ),
+                        })}
+                      </Fragment>
+                    );
+                  })}
+                  <MoreButton
+                    ref={moreRef}
+                    current={activeSlot === "more" ? destination : undefined}
+                    // The indicator stays on the route's slot until a new destination is chosen.
+                    indicator={activeSlot === "more" ? slotIndicator : null}
+                    scrubOver={scrub.over === "more"}
+                    open={menuOpen}
+                    menuId={menuId}
+                    onToggle={() => setMenuOpen((open) => !open)}
                   />
-                ) : null}
-              </nav>
-            </LayoutGroup>
-          </div>
-        </motion.div>
-      </div>
+                  {scrub.active ? (
+                    <motion.span
+                      aria-hidden="true"
+                      // Its pill radius is set inline, because the track it sits in has none.
+                      className={cn(indicatorClass, "inset-y-0 left-0")}
+                      data-mobile-scrub-indicator=""
+                      style={{ x: scrub.left, width: scrub.width, borderRadius: 999 }}
+                    />
+                  ) : null}
+                </nav>
+              </LayoutGroup>
+            </div>
+          </motion.div>
+        </div>
+        {renderAction?.({ open: actionOpen, onOpenChange: setActionOpen, chrome })}
+      </motion.div>
       <OverflowMenu
         open={menuOpen}
         onOpenChange={setMenuOpen}
@@ -224,7 +244,6 @@ export function TabBar<D extends NavigationDestination>({
         renderLink={renderLink}
         onOpenSheet={Editor ? openSheet : undefined}
       />
-      {renderAction?.({ open: actionOpen, onOpenChange: setActionOpen, chrome })}
       {Editor && (
         <Editor open={sheet === "customize"} onOpenChange={closeSheet} finalFocus={moreRef} />
       )}

@@ -21,8 +21,7 @@ export const roundActionClass = cn(
   "size-15 rounded-full text-foreground [&_svg:not([class*='size-'])]:size-5.5",
   glassClass,
   "focus-outline-inset focus-visible:border-transparent focus-visible:ring-0",
-  "transition-opacity duration-160 ease-[ease] hover:bg-popover/70 motion-reduce:duration-0 dark:hover:bg-popover/70",
-  "group-data-[create-open=true]/chrome:pointer-events-none group-data-[create-open=true]/chrome:opacity-0",
+  "hover:bg-popover/70 dark:hover:bg-popover/70",
 );
 
 export const sectionLabelClass = "px-3 text-sm text-muted-foreground";

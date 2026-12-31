@@ -31,4 +31,4 @@ The app is a static SPA and runs on any static host. `vercel.json` sets up Verce
 | Tools    | `/tools`, `/tools/timer`, `/tools/scrambles`, `/tools/reconstruct`, `/tools/visualize`                                                                                 |
 | Settings | `/settings`, `/settings/tabs`                                                                                                                                          |
 
-On Solve, session settings, history, solve detail and session Insights open as sheets over the timer (full screen on phones); event Insights is a pushed page. Solve shows a round Widgets button beside the tab bar, and Library shows a round Search button.
+On Solve, session settings and solve detail open as sheets over the timer (full screen on phones); History and Insights are pushed pages. Solve shows a round Widgets button beside the tab bar, and Library shows a round Search button.
