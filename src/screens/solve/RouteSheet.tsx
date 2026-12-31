@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { NavigationSheet } from "@/components/navigation/NavigationSheet";
 import { usePortalContainer } from "@/shell/app-context";
@@ -19,14 +19,25 @@ interface RouteSheetProps {
  */
 export function RouteSheet({ title, description, onClosed, children }: RouteSheetProps) {
   const container = usePortalContainer();
-  const [open, setOpen] = useState(true);
+  // It mounts closed and opens on the next frame: Base UI animates a sheet in only when
+  // it goes from closed to open, so one that mounts open would appear without sliding up.
+  const [open, setOpen] = useState(false);
+  // Only a sheet that has opened hands back once it closes.
+  const opened = useRef(false);
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      opened.current = true;
+      setOpen(true);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
   return (
     <NavigationSheet
       container={container}
       open={open}
       onOpenChange={setOpen}
       onOpenChangeComplete={(isOpen) => {
-        if (!isOpen) onClosed();
+        if (!isOpen && opened.current) onClosed();
       }}
       variant="full"
       title={title}
