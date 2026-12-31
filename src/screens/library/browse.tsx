@@ -3,7 +3,6 @@ import { getRouteApi } from "@tanstack/react-router";
 import { BackLink, RowLink } from "@/shell/links";
 import { Placeholder } from "@/shell/Placeholder";
 import { Screen } from "@/shell/Screen";
-import { SettingsLink } from "@/shell/SettingsLink";
 
 import { BrowseYoursSwitch } from "./BrowseYoursSwitch";
 import { sampleCaseId, samplePuzzleId, sampleSets } from "./samples";
@@ -14,7 +13,7 @@ const setApi = getRouteApi("/library/sets/$setId");
 /** /library: the catalog first, with a shelf for the user's repertoires. */
 export function CatalogScreen() {
   return (
-    <Screen title="Library" actions={<SettingsLink />}>
+    <Screen title="Library">
       <BrowseYoursSwitch />
       <Placeholder
         purpose="Puzzle picker, sets for that puzzle, search, and a shelf with your repertoires and My algorithms."

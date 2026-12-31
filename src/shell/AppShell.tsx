@@ -18,11 +18,6 @@ const layoutFrame: Record<ChromePlacement, string | undefined> = {
   sidebar: "pb-10",
 };
 
-/** A screen's area is its path's first segment: a tab, Search or Settings. */
-function areaOf(pathname: string) {
-  return pathname.split("/").find((segment) => segment !== "");
-}
-
 const darkQuery = "(prefers-color-scheme: dark)";
 
 /** shadcn's neutral background in each theme, for the browser and Home Screen chrome (index.html). */
@@ -52,11 +47,16 @@ function useDocumentAppearance(dark: boolean) {
   }, [dark]);
 }
 
-/** The app frame: the iOS style tab bar, at the bottom on phones and at the top or as a sidebar on wide screens. */
+/** The app frame: the template's tab bar with More on phones, and a top bar or sidebar on wide screens. */
 export function AppShell() {
   const pathname = useLocation({ select: (location) => location.pathname });
   const fullscreen = useMatches({
     select: (matches) => matches.some((match) => match.staticData.fullscreen === true),
+  });
+  // The deepest route that names a round action decides it.
+  const screenAction = useMatches({
+    select: (matches) =>
+      matches.findLast((match) => match.staticData.screenAction)?.staticData.screenAction,
   });
 
   const [appearance, setAppearance] = useState<Appearance>("system");
@@ -90,9 +90,11 @@ export function AppShell() {
         footer={
           chromeHidden ? null : (
             <AppChrome
-              activeId={areaOf(pathname)}
+              pathname={pathname}
+              screenAction={screenAction}
               placement={placement}
               onPlacementChange={onPlacementChange}
+              portalContainer={portalContainer}
             />
           )
         }

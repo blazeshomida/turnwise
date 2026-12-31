@@ -1,6 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 
-import { LibraryBig, Search, Settings, Target, Timer, Wrench } from "lucide-react";
+import { LibraryBig, Settings, Target, Timer, Wrench } from "lucide-react";
 
 interface Destination {
   id: string;
@@ -9,7 +9,8 @@ interface Destination {
   icon: LucideIcon;
 }
 
-// The app's areas, in tab order. Tools is one destination, so it is one tab.
+// The app's areas, in a fixed order: the first three are the bar's tabs, and
+// More holds the rest, the rarely used and global ones (destination.ts).
 export const destinations = [
   { id: "solve", label: "Solve", to: "/solve", icon: Timer },
   { id: "train", label: "Train", to: "/train", icon: Target },
@@ -25,14 +26,3 @@ export function destinationForPath(pathname: string) {
   const area = pathname.split("/").find((segment) => segment !== "");
   return destinations.find((destination) => destination.id === area);
 }
-
-/** The search tab, which sits apart at the trailing end of the bar. */
-export const searchDestination = {
-  id: "search",
-  label: "Search",
-  to: "/search",
-  icon: Search,
-} as const satisfies Destination;
-
-/** The bar's tabs, in a fixed order: every destination but Settings, which opens from each tab's first screen. */
-export const tabDestinations = destinations.filter(({ id }) => id !== "settings");

@@ -2,10 +2,11 @@ import { createMemoryHistory, createRouter, RouterProvider } from "@tanstack/rea
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vite-plus/test";
 
+import { barDestinations, overflowDestinations } from "@/components/navigation/destination";
 import { homeRedirect, router } from "@/router";
 import { lastUsedTimerRedirect } from "@/routes/solve";
 
-import { destinationForPath, tabDestinations } from "./destinations";
+import { destinationForPath, destinations } from "./destinations";
 
 async function render(path: string) {
   const instance = createRouter({
@@ -21,12 +22,22 @@ const selectedSlots = (html: string) =>
   html.match(/data-mobile-slot="[^"]+" data-selected="true"/g) ?? [];
 
 describe("the tab bar", () => {
-  it("shows Solve, Train, Library and Tools as tabs, with Search apart and no More", async () => {
-    expect(tabDestinations.map(({ id }) => id)).toEqual(["solve", "train", "library", "tools"]);
+  it("shows Solve, Train and Library as tabs, with Tools and Settings in More", async () => {
+    expect(barDestinations(destinations).map(({ id }) => id)).toEqual([
+      "solve",
+      "train",
+      "library",
+    ]);
+    expect(overflowDestinations(destinations).map(({ id }) => id)).toEqual(["tools", "settings"]);
     const { html } = await render("/library");
-    expect(html).toContain('data-mobile-slot="search"');
-    expect(html).not.toContain('data-mobile-slot="more"');
-    expect(html).toMatch(/data-mobile-slot="library"[^>]*>.*?Library<\/a>/);
+    expect(html).toContain('data-mobile-slot="more"');
+    expect(html).not.toContain('data-mobile-slot="search"');
+    expect(selectedSlots(html)).toEqual(['data-mobile-slot="library" data-selected="true"']);
+  });
+
+  it("gives Library a round Search button for the catalog", async () => {
+    const { html } = await render("/library");
+    expect(html).toMatch(/<a[^>]*href="\/library\/search"[^>]*aria-label="Search"/);
   });
 
   it("picks the area from the path's first segment", () => {
@@ -44,7 +55,7 @@ describe("Solve", () => {
     });
   });
 
-  it("lays out the timer: session button, Insights, History, Widgets and Settings", async () => {
+  it("lays out the timer: session button, Insights and History, and Widgets as the round action", async () => {
     const { html } = await render("/solve/3x3-main");
     expect(html).toContain('aria-label="Session: 3x3 · Main"');
     expect(html).toContain('aria-label="Insights"');
@@ -52,11 +63,11 @@ describe("Solve", () => {
     expect(html).toContain('aria-label="Scramble"');
     expect(html).toContain('aria-label="Start timer"');
     expect(html).toContain('aria-label="Widgets"');
-    expect(html).toContain('aria-label="Settings"');
+    expect(html).not.toContain('aria-label="Settings"');
     expect(selectedSlots(html)).toEqual(['data-mobile-slot="solve" data-selected="true"']);
   });
 
-  it("opens Widgets as a sheet from the toolbar, closed at first", async () => {
+  it("opens Widgets as a sheet from the round button, closed at first", async () => {
     const { html } = await render("/solve/3x3-main");
     expect(html).toMatch(/<button(?=[^>]*aria-label="Widgets")(?=[^>]*aria-haspopup="dialog")/);
     expect(html).not.toContain("ao100");
@@ -68,13 +79,10 @@ describe("Solve", () => {
     expect(html).toContain("Search solves");
   });
 
-  it.each(["/train", "/library", "/tools"])(
-    "puts Settings at the top right of %s",
-    async (path) => {
-      const { html } = await render(path);
-      expect(html).toContain('aria-label="Settings"');
-    },
-  );
+  it.each(["/train", "/library", "/tools"])("keeps Settings off %s, in More only", async (path) => {
+    const { html } = await render(path);
+    expect(html).not.toContain('aria-label="Settings"');
+  });
 
   it.each(["/solve/3x3-main/history", "/solve/3x3-main/stats"])(
     "shows %s as a pushed page without the Widgets button",
@@ -95,18 +103,18 @@ const placeholders = [
   ["/train/history", "Training history", "train"],
   ["/library", "Library", "library"],
   ["/library/puzzles/3x3", "3x3", "library"],
-  ["/search", "Search", "search"],
+  ["/library/search", "Search", "library"],
   ["/library/sets/oll", "OLL", "library"],
   ["/library/cases/pll-t?set=pll", "Case", "library"],
   ["/library/repertoires", "Library", "library"],
   ["/library/repertoires/new", "New repertoire", "library"],
   ["/library/repertoires/cfop", "Repertoire", "library"],
   ["/library/my-algorithms", "My algorithms", "library"],
-  ["/tools", "Tools", "tools"],
-  ["/tools/timer", "Plain timer", "tools"],
-  ["/tools/scrambles", "Scramble batch", "tools"],
-  ["/tools/reconstruct", "Reconstruction", "tools"],
-  ["/tools/visualize", "Visualizer", "tools"],
+  ["/tools", "Tools", "more"],
+  ["/tools/timer", "Plain timer", "more"],
+  ["/tools/scrambles", "Scramble batch", "more"],
+  ["/tools/reconstruct", "Reconstruction", "more"],
+  ["/tools/visualize", "Visualizer", "more"],
 ] as const;
 
 describe("every planned route", () => {
@@ -116,11 +124,10 @@ describe("every planned route", () => {
     expect(selectedSlots(html)).toEqual([`data-mobile-slot="${slot}" data-selected="true"`]);
   });
 
-  it("renders /settings as a pushed page with no tab selected", async () => {
+  it("renders /settings with More selected", async () => {
     const { html } = await render("/settings");
     expect(html).toMatch(/<h1[^>]*>Settings<\/h1>/);
-    expect(html).toContain('aria-label="Back to');
-    expect(selectedSlots(html)).toEqual([]);
+    expect(selectedSlots(html)).toEqual(['data-mobile-slot="more" data-selected="true"']);
   });
 
   it("carries the set into Practice setup", async () => {
@@ -141,6 +148,8 @@ describe("detail pages", () => {
     expect(html).toMatch(/<h1[^>]*>Solve<\/h1>/);
     expect(html).toContain('aria-label="Back to History"');
     expect(html).not.toContain('aria-label="Start timer"');
+    expect(html).toMatch(/<h2[^>]*>Reconstruction<\/h2>/);
+    expect(html).not.toContain('href="/tools/reconstruct"');
     expect(selectedSlots(html)).toEqual(['data-mobile-slot="solve" data-selected="true"']);
   });
 });

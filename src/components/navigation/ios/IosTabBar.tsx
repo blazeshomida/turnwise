@@ -1,4 +1,5 @@
 import type { NavigationDestination, RenderNavigationLink } from "../destination";
+import type { ReactNode } from "react";
 
 import { cn } from "cn";
 import { PanelLeft } from "lucide-react";
@@ -12,8 +13,8 @@ import { glassClass, slotIconClass, tabIndicatorClass } from "../styles";
 
 interface IosTabBarProps<D extends NavigationDestination> {
   tabs: readonly D[];
-  /** The search tab, shown apart at the trailing end as iOS 26 does. */
-  search: D;
+  /** Shown apart at the trailing end, such as the screen's main action. */
+  trailing?: ReactNode;
   activeId: string | undefined;
   renderLink: RenderNavigationLink<D>;
   /** Opens a tab picked by sliding across the bar. */
@@ -36,15 +37,14 @@ const circleClass = cn(
 );
 
 /**
- * An iOS 26 style tab bar: a floating capsule of labelled tabs in the chrome's
- * translucent material, with the search tab as its own circle at the trailing
- * end. The selected tab's pill moves between tabs and follows a press that
- * slides across the bar, as in the template's bar. It only navigates; screen
- * actions live in each screen's toolbar.
+ * The wide-screen tab bar, at the top as on iPad: a floating capsule of
+ * labelled tabs in the chrome's translucent material, with the screen's main
+ * action apart at the trailing end. The selected tab's pill moves between tabs
+ * and follows a press that slides across the bar, as in the phone bar.
  */
 export function IosTabBar<D extends NavigationDestination>({
   tabs,
-  search,
+  trailing,
   activeId,
   renderLink,
   onSelect,
@@ -63,10 +63,9 @@ export function IosTabBar<D extends NavigationDestination>({
       if (tab && slot !== activeTab) onSelect(tab);
     },
   });
-  const SearchIcon = search.icon;
   return (
     // The bar fills the width between the screen's margins: the tabs capsule
-    // takes what the search circle leaves, and each tab gets an equal share.
+    // takes what the trailing action leaves, and each tab gets an equal share.
     <nav aria-label="Tabs" className="flex w-full min-w-0 items-center gap-2">
       {onShowSidebar && (
         <Button
@@ -131,20 +130,7 @@ export function IosTabBar<D extends NavigationDestination>({
           </div>
         </LayoutGroup>
       </div>
-      {renderLink(search, {
-        className: circleClass,
-        "data-mobile-slot": search.id,
-        "data-selected": activeId === search.id,
-        children: (
-          <>
-            {activeId === search.id && (
-              <span aria-hidden="true" className={cn(tabIndicatorClass, "inset-1")} />
-            )}
-            <SearchIcon aria-hidden="true" strokeWidth={1.8} className="size-6" />
-            <span className="sr-only">{search.label}</span>
-          </>
-        ),
-      })}
+      {trailing}
     </nav>
   );
 }

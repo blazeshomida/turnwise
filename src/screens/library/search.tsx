@@ -1,3 +1,4 @@
+import { BackLink } from "@/shell/links";
 import { Placeholder } from "@/shell/Placeholder";
 import { Screen } from "@/shell/Screen";
 import { SearchField } from "@/shell/SearchField";
@@ -5,12 +6,12 @@ import { SearchField } from "@/shell/SearchField";
 const scopes = ["All", "Cases", "Algorithms", "Sets", "Repertoires"] as const;
 
 /**
- * /search: the Search tab searches the catalog (cases, algorithms, sets and
+ * /library/search: Library's round Search button opens a search of the catalog (cases, algorithms, sets and
  * repertoires). Solves are searched inside a session's History instead.
  */
-export function SearchScreen() {
+export function CatalogSearchScreen() {
   return (
-    <Screen title="Search">
+    <Screen title="Search" back={<BackLink to="/library" label="Library" />}>
       <div className="grid gap-3 pt-3">
         <SearchField label="Search the catalog" placeholder="Cases, algorithms, sets" />
         <fieldset className="flex flex-wrap gap-2">

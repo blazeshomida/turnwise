@@ -3,11 +3,9 @@ import type { ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
 
 import { useTiming } from "@/shell/app-context";
-import { SettingsLink } from "@/shell/SettingsLink";
 
 import { InsightsHistory } from "./InsightsHistory";
 import { SessionMenu } from "./SessionMenu";
-import { WidgetsSheet } from "./WidgetsSheet";
 
 /** A plain stopwatch for the placeholder timer; nothing is saved. */
 function useStopwatch() {
@@ -88,11 +86,7 @@ export function TimerScreen({ sessionId, children }: TimerScreenProps) {
       {timing ? null : (
         <header className="flex min-h-11 items-center justify-between gap-3 pt-4">
           <SessionMenu sessionId={sessionId} />
-          <div className="flex flex-none items-center gap-2">
-            <InsightsHistory sessionId={sessionId} />
-            <WidgetsSheet />
-            <SettingsLink />
-          </div>
+          <InsightsHistory sessionId={sessionId} />
         </header>
       )}
       <section className="flex min-h-[65dvh] flex-col items-center justify-center gap-8 text-center">

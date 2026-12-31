@@ -44,17 +44,30 @@ export function SolveDetailScreen() {
       back={<BackLink to="/solve/$sessionId/history" params={{ sessionId }} label="History" />}
     >
       <Placeholder
-        purpose="Time, scramble and its visual, penalty, timestamp and notes; later the reconstruction and phase splits."
-        actions={[
-          "Change the penalty",
-          "Add a note",
-          "Delete",
-          "Open the scramble in Reconstruction",
-        ]}
-      >
-        <RowLink to="/tools/reconstruct">Open in Reconstruction</RowLink>
-      </Placeholder>
+        purpose="Time, scramble and its visual, penalty, timestamp and notes."
+        actions={["Change the penalty", "Add a note", "Delete"]}
+      />
+      <ReconstructionSection />
     </Screen>
+  );
+}
+
+/**
+ * The solve's reconstruction, built into its page: the moves played step by
+ * step on the scrambled cube, with phase splits. The standalone Reconstruction
+ * tool stays for solves from elsewhere.
+ */
+function ReconstructionSection() {
+  return (
+    <section aria-labelledby="reconstruction" className="mt-8">
+      <h2 id="reconstruction" className="text-lg font-semibold">
+        Reconstruction
+      </h2>
+      <Placeholder
+        purpose="Enter or paste the moves of this solve to replay it from its scramble, with splits for cross, F2L, OLL and PLL, move counts and turns per second."
+        actions={["Enter the moves", "Step through the solve", "Export an image, GIF or video"]}
+      />
+    </section>
   );
 }
 

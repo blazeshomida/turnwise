@@ -5,7 +5,6 @@ import { createRoute, createRouter, redirect } from "@tanstack/react-router";
 import { routerBasepath } from "./app-path";
 import { libraryTree } from "./routes/library";
 import { rootRoute } from "./routes/root";
-import { searchTree } from "./routes/search";
 import { settingsTree } from "./routes/settings";
 import { solveTree } from "./routes/solve";
 import { toolsTree } from "./routes/tools";
@@ -35,7 +34,6 @@ export const routeTree = rootRoute.addChildren([
   libraryTree,
   toolsTree,
   settingsTree,
-  searchTree,
 ]);
 
 export const router = createRouter({
@@ -59,5 +57,11 @@ declare module "@tanstack/react-router" {
     fullscreen?: boolean;
     /** A sheet route: it slides up on its own, so no page transition runs. */
     sheet?: boolean;
+    /**
+     * The round button beside the tab bar, the screen's main action: Widgets on
+     * the Solve timer and Search on Library, or none to clear a parent's button,
+     * as on Library's search page itself.
+     */
+    screenAction?: "widgets" | "library-search" | "none";
   }
 }

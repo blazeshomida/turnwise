@@ -3,7 +3,6 @@ import { getRouteApi } from "@tanstack/react-router";
 import { BackLink, RowLink } from "@/shell/links";
 import { Placeholder } from "@/shell/Placeholder";
 import { Screen } from "@/shell/Screen";
-import { SettingsLink } from "@/shell/SettingsLink";
 
 const practiceSetupApi = getRouteApi("/train/practice/new");
 const runApi = getRouteApi("/train/session/$trainingId");
@@ -32,7 +31,7 @@ const sampleTrainerId = "pll-recognition";
 /** /train: resume, repeat, start. */
 export function TrainHomeScreen() {
   return (
-    <Screen title="Train" actions={<SettingsLink />}>
+    <Screen title="Train">
       <Placeholder
         purpose="An unfinished training session to resume (runs stay resumable until ended), recent sessions to repeat, and entries to case practice and trainers."
         actions={["Resume", "Repeat the last setup", "Start case practice", "Open a trainer"]}

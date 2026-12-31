@@ -29,7 +29,7 @@ const solveIndexRoute = createRoute({
 const sessionsRoute = createRoute({
   getParentRoute: () => solveRoute,
   path: "sessions",
-  staticData: { sheet: true },
+  staticData: { screenAction: "widgets", sheet: true },
   component: SessionsOverTimer,
 });
 
@@ -43,6 +43,7 @@ const sessionRoute = createRoute({
 const timerRoute = createRoute({
   getParentRoute: () => sessionRoute,
   id: "timer",
+  staticData: { screenAction: "widgets" },
   component: TimerLayout,
 });
 
