@@ -96,7 +96,7 @@ export function SessionStatsScreen() {
       back={<BackLink to="/solve/$sessionId" params={{ sessionId }} label="Timer" />}
     >
       <Placeholder
-        purpose={`Bests, averages, distribution and trend for ${sessionLabel(sessionId)} only, with a window picker: the whole session, calendar period, rolling period or last N.`}
+        purpose={`Bests, averages, distribution and trend for ${sessionLabel(sessionId)} only, with a window picker: all time (the session's lifetime), calendar period, rolling period or last N.`}
         actions={["Change the window", "Choose pinned stats"]}
       />
     </Screen>
