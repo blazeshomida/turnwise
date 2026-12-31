@@ -96,8 +96,16 @@ export function TabBar<D extends NavigationDestination>({
   // While scrubbing, the indicator follows the finger instead of sitting in its slot.
   const slotIndicator = scrub.active ? null : indicator;
 
-  // History traversal can change destinations without pressing a menu link.
-  useEffect(() => subscribeToNavigation(() => setMenuOpen(false)), [subscribeToNavigation]);
+  // History traversal can change destinations without pressing a menu link. Both menus
+  // close, since the next screen may have no action to close its menu from.
+  useEffect(
+    () =>
+      subscribeToNavigation(() => {
+        setMenuOpen(false);
+        setActionOpen(false);
+      }),
+    [subscribeToNavigation],
+  );
 
   function openSheet(next: MenuSheet) {
     pendingSheet.current = next;
