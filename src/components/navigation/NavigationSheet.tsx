@@ -71,15 +71,33 @@ interface FitProbeProps {
 }
 
 /**
- * Measures, before the sheet is painted, how tall it needs to be to show all
- * its content: the sheet's height less the content area, plus the content.
+ * How tall the sheet needs to be to show all its content: from the sheet's top
+ * edge to the end of its content, plus the sheet's bottom padding (the safe
+ * area). The full-height sheet is taller than that, so its own height can't be
+ * used; the content area is only as tall as what it holds.
  */
+function measureFitHeight(sheet: HTMLElement, area: HTMLElement, bottomPadding: number) {
+  const above = area.getBoundingClientRect().top - sheet.getBoundingClientRect().top;
+  return `${Math.ceil(above + area.scrollHeight + bottomPadding)}px`;
+}
+
+/** Measures the sheet's fitted height before it is painted, and again when its content resizes. */
 function FitProbe({ popup, content, onFit }: FitProbeProps) {
   useLayoutEffect(() => {
     const sheet = popup.current;
     const area = content.current;
-    if (!sheet || !area) return;
-    onFit(`${Math.ceil(sheet.offsetHeight - area.clientHeight + area.scrollHeight)}px`);
+    if (!sheet || !area) return undefined;
+    // Read once, while the sheet is unsnapped: once it rests at a lower detent its
+    // bottom padding also covers the part of the sheet below the screen.
+    const bottomPadding = Number.parseFloat(getComputedStyle(sheet).paddingBottom) || 0;
+    onFit(measureFitHeight(sheet, area, bottomPadding));
+    const observer = new ResizeObserver(() => {
+      onFit(measureFitHeight(sheet, area, bottomPadding));
+    });
+    for (const child of area.children) observer.observe(child);
+    return () => {
+      observer.disconnect();
+    };
   }, [content, onFit, popup]);
   return null;
 }
@@ -119,9 +137,14 @@ export function NavigationSheet({
   const detents = centered ? undefined : points;
   const openPoint = fitsContent ? fitHeight : (openSnapPoint ?? snapPoints?.at(-1) ?? null);
   const [snapPoint, setSnapPoint] = useState<Drawer.Root.SnapPoint | null>(openPoint);
+  const fitRef = useRef<string | null>(null);
   const onFit = useCallback((height: string) => {
+    const previous = fitRef.current;
+    if (previous === height) return;
+    fitRef.current = height;
     setFitHeight(height);
-    setSnapPoint(height);
+    // Follow the new height only while the sheet sits at the fitted detent.
+    setSnapPoint((current) => (current === null || current === previous ? height : current));
   }, []);
 
   return (
@@ -132,8 +155,12 @@ export function NavigationSheet({
       open={open}
       onOpenChange={onOpenChange}
       onOpenChangeComplete={(isOpen) => {
-        // Each opening starts at its opening detent again.
-        if (!isOpen) setSnapPoint(openPoint);
+        // Each opening starts at its opening detent again; a fitted sheet measures again.
+        if (!isOpen) {
+          fitRef.current = null;
+          setFitHeight(null);
+          setSnapPoint(fitsContent ? null : openPoint);
+        }
         onOpenChangeComplete?.(isOpen);
       }}
       {...(detents ? { snapPoints: detents, snapPoint, onSnapPointChange: setSnapPoint } : {})}
