@@ -5,8 +5,8 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 
 import { Layout } from "@/components/navigation/Layout";
 import { TabBar } from "@/components/navigation/TabBar";
-import { SearchAction } from "@/screens/library/SearchAction";
 import { WidgetsMenu } from "@/screens/solve/WidgetsMenu";
+import { SearchAction } from "@/shell/SearchAction";
 
 import { AppContext } from "./app-context";
 import { CustomizeSheet } from "./CustomizeNavigation";
@@ -101,8 +101,8 @@ export function AppShell() {
               renderAction={(control) =>
                 screenAction === "widgets" ? (
                   <WidgetsMenu {...control} />
-                ) : screenAction === "search" ? (
-                  <SearchAction {...control} />
+                ) : screenAction ? (
+                  <SearchAction {...control} scope={screenAction.search} />
                 ) : null
               }
               Editor={CustomizeSheet}

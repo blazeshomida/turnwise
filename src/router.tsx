@@ -1,3 +1,5 @@
+import type { SearchScope } from "./shell/SearchAction";
+
 import { createRoute, createRouter, redirect } from "@tanstack/react-router";
 
 import { routerBasepath } from "./app-path";
@@ -43,7 +45,10 @@ declare module "@tanstack/react-router" {
   interface StaticDataRouteOption {
     /** A full-screen run (practice or trainer): the tab bar steps aside. */
     fullscreen?: boolean;
-    /** The round button beside the tab bar: Widgets on the Solve timer, Search in Library. */
-    screenAction?: "widgets" | "search";
+    /**
+     * The round button beside the tab bar: Widgets on the Solve timer, or Search
+     * with what that screen searches (Library, History).
+     */
+    screenAction?: "widgets" | { search: SearchScope };
   }
 }

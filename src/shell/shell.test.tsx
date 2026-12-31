@@ -64,6 +64,7 @@ describe("Solve", () => {
     ["/solve/3x3-main", "Widgets"],
     ["/library", "Search"],
     ["/library/sets/oll", "Search"],
+    ["/solve/3x3-main/history", "Search"],
   ])("gives %s the round %s action", async (path, label) => {
     const { html } = await render(path);
     expect(html).toContain(`aria-label="${label}"`);

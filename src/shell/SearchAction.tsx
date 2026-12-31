@@ -6,10 +6,23 @@ import { roundActionClass } from "@/components/navigation/styles";
 import type { ScreenActionControl } from "@/components/navigation/TabBar";
 import { Button } from "@/components/ui/button";
 import { usePortalContainer } from "@/shell/app-context";
-import { Placeholder } from "@/shell/Placeholder";
 
-/** Library's round button: search for algorithms and cases, in a full-screen sheet. */
-export function SearchAction({ open, onOpenChange }: ScreenActionControl) {
+import { Placeholder } from "./Placeholder";
+
+/** What one screen's search looks for, set on its route's static data. */
+export interface SearchScope {
+  /** Read out with the sheet's title, such as "Search algorithms and cases". */
+  description: string;
+  purpose: string;
+  actions: readonly string[];
+}
+
+interface SearchActionProps extends ScreenActionControl {
+  scope: SearchScope;
+}
+
+/** A screen's round Search button, opening a full-screen search sheet for that screen's scope. */
+export function SearchAction({ open, onOpenChange, scope }: SearchActionProps) {
   const container = usePortalContainer();
   const triggerRef = useRef<HTMLButtonElement>(null);
   return (
@@ -31,12 +44,9 @@ export function SearchAction({ open, onOpenChange }: ScreenActionControl) {
         finalFocus={triggerRef}
         variant="full"
         title="Search"
-        description="Search algorithms and cases"
+        description={scope.description}
       >
-        <Placeholder
-          purpose="Algorithm and case search, with recent searches and each result's learning status."
-          actions={["Search by name or notation", "Open a case", "Clear recent searches"]}
-        />
+        <Placeholder purpose={scope.purpose} actions={scope.actions} />
       </NavigationSheet>
     </>
   );

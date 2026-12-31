@@ -70,6 +70,15 @@ const solveDetailRoute = createRoute({
 const historyRoute = createRoute({
   getParentRoute: () => sessionRoute,
   path: "history",
+  staticData: {
+    screenAction: {
+      search: {
+        description: "Search this session's solves",
+        purpose: "Search the session's solves by time, date, scramble or note.",
+        actions: ["Search", "Open a solve", "Clear the search"],
+      },
+    },
+  },
   component: HistoryScreen,
 });
 

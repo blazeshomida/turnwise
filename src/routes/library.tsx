@@ -27,7 +27,16 @@ function validateCaseSearch(search: Record<string, unknown>) {
 const libraryRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "library",
-  staticData: { screenAction: "search" },
+  staticData: {
+    screenAction: {
+      search: {
+        description: "Search algorithms and cases",
+        purpose:
+          "Algorithm and case search, with recent searches and each result's learning status.",
+        actions: ["Search by name or notation", "Open a case", "Clear recent searches"],
+      },
+    },
+  },
 });
 
 const catalogRoute = createRoute({
