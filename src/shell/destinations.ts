@@ -12,9 +12,8 @@ interface Destination {
   icon: LucideIcon;
 }
 
-// The default order: the first three visible destinations are bar tabs and More
-// lists them all (navigation-preferences.ts). Tools is one destination, so it
-// can only be pinned as a whole.
+// The default order of the tabs. Tools is one destination, so it can only be
+// pinned as a whole.
 export const destinations = [
   { id: "solve", label: "Solve", to: "/solve", icon: Timer },
   { id: "train", label: "Train", to: "/train", icon: Target },
@@ -38,12 +37,7 @@ export const defaultPreferences: NavigationPreferences = {
   hidden: [],
 };
 
-/** More lists every visible destination in order; hidden ones are left out. */
-export function menuDestinations({ visible }: NavigationPreferences) {
-  return visible.map((id) => destinationById(destinations, id));
-}
-
-/** The iOS bar's search tab, which sits apart at the trailing end. */
+/** The search tab, which sits apart at the trailing end of the bar. */
 export const searchDestination = {
   id: "search",
   label: "Search",
@@ -52,9 +46,9 @@ export const searchDestination = {
 } as const satisfies Destination;
 
 /**
- * The iOS bar's tabs: every visible destination but Settings, which opens from
- * the top right of each tab's first screen instead of a More tab.
+ * The bar's tabs: every visible destination in order but Settings, which opens
+ * from the top right of each tab's first screen instead of a More tab.
  */
-export function tabDestinations(preferences: NavigationPreferences) {
-  return menuDestinations(preferences).filter(({ id }) => id !== "settings");
+export function tabDestinations({ visible }: NavigationPreferences) {
+  return visible.filter((id) => id !== "settings").map((id) => destinationById(destinations, id));
 }

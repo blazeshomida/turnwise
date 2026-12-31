@@ -4,10 +4,10 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vite-plus/test";
 
 import { Header } from "./Header";
-import { Layout } from "./Layout";
+import { IosTabBar } from "./ios/IosTabBar";
+import { Layout, LayoutFooter } from "./Layout";
 import { toggleHidden } from "./navigation-preferences";
 import { NavigationEditor } from "./NavigationEditor";
-import { TabBar } from "./TabBar";
 
 const destinations = [
   { id: "alpha", label: "Alpha", icon: Circle },
@@ -32,18 +32,19 @@ describe("reusable navigation composition", () => {
           />
         }
         footer={
-          <TabBar
-            destinations={destinations}
-            destination={destinations[3]}
-            appName="Library"
-            renderLink={(destination, props) => (
-              <a href={`/${destination.id}`} {...props}>
-                {props.children}
-              </a>
-            )}
-            onSelect={noop}
-            subscribeToNavigation={() => noop}
-          />
+          <LayoutFooter>
+            <IosTabBar
+              tabs={destinations.slice(0, 3)}
+              search={destinations[3]}
+              activeId="beta"
+              renderLink={(destination, props) => (
+                <a href={`/${destination.id}`} {...props}>
+                  {props.children}
+                </a>
+              )}
+              onSelect={noop}
+            />
+          </LayoutFooter>
         }
       >
         <p>Content</p>
@@ -53,10 +54,10 @@ describe("reusable navigation composition", () => {
     expect(html).toContain("<main");
     expect(html).toContain("<footer");
     expect(html).toContain('href="/alpha"');
-    // Delta lives under More, whose menu renders only while open.
-    expect(html).not.toContain('href="/delta"');
-    expect(html).toContain("current destination: Delta");
-    expect(html).not.toContain('aria-label="Create"');
+    // The search tab stands apart, as its own circle, and the bar has no More.
+    expect(html).toContain('href="/delta"');
+    expect(html).toContain('data-mobile-slot="beta" data-selected="true"');
+    expect(html).not.toContain("More");
     expect(html).not.toContain('aria-label="Customize tabs"');
   });
 
