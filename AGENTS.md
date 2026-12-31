@@ -8,7 +8,7 @@ This repository is public. Write code, comments, docs, commits and PR text for a
 
 The app is a client-side React SPA at the repository root, started from the Linear-style todo template in [UI Lab](https://github.com/blazeshomida/ui_lab) (`templates/linear` at `0cc31fc`). It now owns everything it copied; nothing tracks UI Lab.
 
-- `src/components/navigation/` is the template's navigation kit (the iOS style tab bar and sidebar in `ios/`, the earlier floating tab bar with More, morphing menus, sheets, tab editor). Keep it app-agnostic: no Turnwise routes or data in it.
+- `src/components/navigation/` is the template's navigation kit (the iOS-style tab bar and sidebar in `ios/`, sheets, the tab editor). Keep it app-agnostic: no Turnwise routes or data in it.
 - `src/shell/` composes the kit for Turnwise: destinations, tab preferences, the app context (appearance, timing) and router-aware links (`createLink`).
 - `src/routes/` owns code-based route definitions, one file per area, joined in `src/router.tsx`. Route components are function declarations below the route definitions, so `route.useParams()` stays typed.
 - `src/screens/<area>/` owns each area's screens. Screens that aren't built yet use `Placeholder` with their purpose and planned actions, and link to the screens they lead to.
