@@ -67,7 +67,7 @@ export function NavigationSheet({
           >
             {/* The grabber shows the sheet can be dragged; drag down anywhere on the sheet to dismiss it. */}
             <span
-              className="absolute top-1.5 left-1/2 h-[5px] w-9 -translate-x-1/2 rounded-full bg-foreground/22 in-data-[mobile-sheet=full]:top-[calc(max(16px,env(safe-area-inset-top,0px))_-_11px)]"
+              className="absolute top-1.5 left-1/2 h-[5px] w-9 -translate-x-1/2 rounded-full bg-foreground/22"
               aria-hidden="true"
               data-mobile-grabber=""
             />
@@ -119,7 +119,8 @@ const sheetOffset =
   "[transform:translateY(calc(var(--drawer-snap-point-offset,0px)_+_var(--drawer-swipe-movement-y,0px)))]";
 
 /**
- * A sheet: partial ones open in 300ms and close in 220ms, full ones in 380ms
+ * A sheet, shaped like an iOS sheet: rounded top corners and a grabber at every
+ * height. Partial ones open in 300ms and close in 220ms, full ones in 380ms
  * and 280ms, and a fast flick closes faster (Base UI scales
  * --drawer-swipe-strength by the release velocity). While a finger is down the
  * sheet follows it exactly; at a lower snap point the scroll area ends at the
@@ -131,7 +132,9 @@ const sheetClass = cn(
   "pr-(--sheet-pad-right) pb-[max(24px,env(safe-area-inset-bottom,0px))] pl-(--sheet-pad-left)",
   "data-snap-points:pb-[max(max(24px,env(safe-area-inset-bottom,0px)),calc(var(--drawer-snap-point-offset,0px)_+_var(--drawer-swipe-movement-y,0px)))]",
   "data-[mobile-sheet=partial]:max-h-[min(80dvh,calc(100dvh_-_max(16px,env(safe-area-inset-top,0px))))] data-[mobile-sheet=partial]:pt-4",
-  "data-[mobile-sheet=full]:h-dvh data-[mobile-sheet=full]:rounded-none data-[mobile-sheet=full]:pt-[max(16px,env(safe-area-inset-top,0px))]",
+  // The tallest sheet stops just below the top safe area, as on iOS, so the page behind
+  // still shows above it and the sheet keeps its rounded top corners at every height.
+  "data-[mobile-sheet=full]:h-[calc(100dvh_-_max(12px,env(safe-area-inset-top,0px))_-_10px)] data-[mobile-sheet=full]:pt-4",
   sheetOffset,
   "transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] data-swiping:duration-0 data-swiping:select-none data-[mobile-sheet=full]:duration-380",
   "data-ending-style:[transform:translateY(100%)] data-starting-style:[transform:translateY(100%)]",
