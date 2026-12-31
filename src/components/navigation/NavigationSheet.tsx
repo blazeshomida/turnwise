@@ -7,6 +7,8 @@ import { useRef, useState, useSyncExternalStore } from "react";
 
 import { Button } from "@/components/ui/button";
 
+import { glassClass } from "./styles";
+
 export interface SheetControl {
   open?: boolean | undefined;
   onOpenChange?: ((open: boolean) => void) | undefined;
@@ -126,7 +128,7 @@ export function NavigationSheet({
             <header className="grid flex-none grid-cols-[44px_1fr_44px] items-center gap-2 pb-3 text-center">
               {onBack ? (
                 <Button
-                  variant="secondary"
+                  variant="ghost"
                   size="icon-lg"
                   className={roundHeaderButtonClass}
                   aria-label="Back"
@@ -137,7 +139,7 @@ export function NavigationSheet({
               ) : (
                 <Drawer.Close
                   render={
-                    <Button variant="secondary" size="icon-lg" className={roundHeaderButtonClass} />
+                    <Button variant="ghost" size="icon-lg" className={roundHeaderButtonClass} />
                   }
                   aria-label="Close sheet"
                 >
@@ -150,7 +152,7 @@ export function NavigationSheet({
                   size="icon-lg"
                   className={cn(
                     roundHeaderButtonClass,
-                    "bg-blue-500 text-white hover:bg-blue-500/90 disabled:bg-secondary disabled:text-muted-foreground disabled:opacity-100",
+                    "bg-primary text-primary-foreground shadow-none ring-0 before:hidden hover:bg-primary/90 disabled:bg-secondary disabled:text-muted-foreground disabled:opacity-100",
                   )}
                   aria-label={confirm.label}
                   disabled={confirm.disabled}
@@ -173,9 +175,12 @@ export function NavigationSheet({
   );
 }
 
-/** The header's round buttons, at the 44px touch target. */
-const roundHeaderButtonClass =
-  "touch-target-44 size-11 rounded-full focus-outline-inset focus-visible:border-transparent focus-visible:ring-0";
+/** The header's round buttons, at the 44px touch target, in the chrome's translucent material. */
+const roundHeaderButtonClass = cn(
+  "touch-target-44 size-11 rounded-full hover:bg-popover/70 dark:hover:bg-popover/70",
+  glassClass,
+  "focus-outline-inset focus-visible:border-transparent focus-visible:ring-0",
+);
 
 interface GrabberProps {
   detents: readonly Drawer.Root.SnapPoint[] | undefined;
