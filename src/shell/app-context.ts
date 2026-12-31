@@ -1,4 +1,3 @@
-import type { NavigationPreferences } from "./destinations";
 import type { RefObject } from "react";
 
 import { createContext, use } from "react";
@@ -20,8 +19,6 @@ interface AppContextValue {
   setAppearance: (appearance: Appearance) => void;
   /** Portaled menus and sheets render inside the app's theme root, so the appearance reaches them. */
   portalContainer: RefObject<HTMLDivElement | null>;
-  preferences: NavigationPreferences;
-  updatePreferences: (update: (current: NavigationPreferences) => NavigationPreferences) => void;
   /** True while the Solve timer runs: the chrome steps aside until it stops. */
   timing: boolean;
   setTiming: (timing: boolean) => void;
@@ -42,11 +39,6 @@ export function usePortalContainer() {
 export function useAppearance() {
   const { appearance, setAppearance } = useAppContext();
   return [appearance, setAppearance] as const;
-}
-
-export function useNavigationPreferences() {
-  const { preferences, updatePreferences } = useAppContext();
-  return [preferences, updatePreferences] as const;
 }
 
 export function useTiming() {

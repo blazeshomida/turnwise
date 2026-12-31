@@ -6,8 +6,6 @@ import { describe, expect, it } from "vite-plus/test";
 import { Header } from "./Header";
 import { IosTabBar } from "./ios/IosTabBar";
 import { Layout, LayoutFooter } from "./Layout";
-import { toggleHidden } from "./navigation-preferences";
-import { NavigationEditor } from "./NavigationEditor";
 
 const destinations = [
   { id: "alpha", label: "Alpha", icon: Circle },
@@ -15,7 +13,6 @@ const destinations = [
   { id: "gamma", label: "Gamma", icon: Triangle },
   { id: "delta", label: "Delta", icon: Star },
 ] as const;
-const preferences = { visible: destinations.map((destination) => destination.id), hidden: [] };
 const noop = () => {};
 
 describe("reusable navigation composition", () => {
@@ -58,23 +55,5 @@ describe("reusable navigation composition", () => {
     expect(html).toContain('href="/delta"');
     expect(html).toContain('data-mobile-slot="beta" data-selected="true"');
     expect(html).not.toContain("More");
-    expect(html).not.toContain('aria-label="Customize tabs"');
-  });
-
-  it("renders a supplied catalog with the three-visible floor and hidden marker", () => {
-    const html = renderToStaticMarkup(
-      <NavigationEditor
-        destinations={destinations}
-        preferences={toggleHidden(preferences, "delta")}
-        onChange={noop}
-        onReset={noop}
-        container={createRef<HTMLDivElement>()}
-      />,
-    );
-    expect(html).toContain('aria-label="Show Delta"');
-    expect(html).toContain('data-list-break="hidden"');
-    expect(html).toContain('data-floor-blocked="false"');
-    expect(html).toContain('aria-label="Hide Alpha"');
-    expect(html).not.toContain("Inbox");
   });
 });

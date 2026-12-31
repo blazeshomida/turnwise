@@ -5,7 +5,7 @@ import { describe, expect, it } from "vite-plus/test";
 import { homeRedirect, router } from "@/router";
 import { lastUsedTimerRedirect } from "@/routes/solve";
 
-import { defaultPreferences, destinationForPath, tabDestinations } from "./destinations";
+import { destinationForPath, tabDestinations } from "./destinations";
 
 async function render(path: string) {
   const instance = createRouter({
@@ -22,12 +22,7 @@ const selectedSlots = (html: string) =>
 
 describe("the tab bar", () => {
   it("shows Solve, Train, Library and Tools as tabs, with Search apart and no More", async () => {
-    expect(tabDestinations(defaultPreferences).map(({ id }) => id)).toEqual([
-      "solve",
-      "train",
-      "library",
-      "tools",
-    ]);
+    expect(tabDestinations.map(({ id }) => id)).toEqual(["solve", "train", "library", "tools"]);
     const { html } = await render("/library");
     expect(html).toContain('data-mobile-slot="search"');
     expect(html).not.toContain('data-mobile-slot="more"');
@@ -121,12 +116,9 @@ describe("every planned route", () => {
     expect(selectedSlots(html)).toEqual([`data-mobile-slot="${slot}" data-selected="true"`]);
   });
 
-  it.each([
-    ["/settings", "Settings"],
-    ["/settings/tabs", "Customize tabs"],
-  ])("renders %s as a pushed page with no tab selected", async (path, title) => {
-    const { html } = await render(path);
-    expect(html).toMatch(new RegExp(`<h1[^>]*>${title}</h1>`));
+  it("renders /settings as a pushed page with no tab selected", async () => {
+    const { html } = await render("/settings");
+    expect(html).toMatch(/<h1[^>]*>Settings<\/h1>/);
     expect(html).toContain('aria-label="Back to');
     expect(selectedSlots(html)).toEqual([]);
   });

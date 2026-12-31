@@ -8,7 +8,6 @@ import { IosSidebar } from "@/components/navigation/ios/IosSidebar";
 import { IosTabBar } from "@/components/navigation/ios/IosTabBar";
 import { LayoutFooter } from "@/components/navigation/Layout";
 
-import { useNavigationPreferences } from "./app-context";
 import { destinations, searchDestination, tabDestinations } from "./destinations";
 
 type ChromeDestination = (typeof destinations)[number] | typeof searchDestination;
@@ -32,9 +31,8 @@ interface AppChromeProps {
  * of page transitions.
  */
 export function AppChrome({ activeId, placement, onPlacementChange }: AppChromeProps) {
-  const [preferences] = useNavigationPreferences();
   const router = useRouter();
-  const tabs = tabDestinations(preferences);
+  const tabs = tabDestinations;
   if (placement === "sidebar") {
     return (
       <div className="[:root:active-view-transition_&]:[view-transition-name:tab-bar]">
