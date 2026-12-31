@@ -139,6 +139,13 @@ describe("every planned route", () => {
     expect(selectedSlots(html)).toEqual(['data-mobile-slot="more" data-selected="true"']);
   });
 
+  it("renders Customize tabs from Settings, with More selected", async () => {
+    const { html } = await render("/settings/tabs");
+    expect(html).toMatch(/<h1[^>]*>Customize tabs<\/h1>/);
+    expect(html).toContain('data-list-break="hidden"');
+    expect(selectedSlots(html)).toEqual(['data-mobile-slot="more" data-selected="true"']);
+  });
+
   it("carries the set into Practice setup", async () => {
     const { html } = await render("/train/practice/new?set=oll");
     expect(html).toContain("Carried in: set oll.");

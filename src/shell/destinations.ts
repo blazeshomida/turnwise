@@ -2,6 +2,9 @@ import type { LucideIcon } from "lucide-react";
 
 import { LibraryBig, Settings, Target, Timer, Wrench } from "lucide-react";
 
+import { destinationById } from "@/components/navigation/destination";
+import type { NavigationPreferences as Preferences } from "@/components/navigation/navigation-preferences";
+
 interface Destination {
   id: string;
   label: string;
@@ -9,8 +12,9 @@ interface Destination {
   icon: LucideIcon;
 }
 
-// The app's areas, in a fixed order: the first three are the bar's tabs, and
-// More holds the rest, the rarely used and global ones (destination.ts).
+// The default order: the first three visible destinations are the bar's tabs,
+// and More lists the rest (navigation-preferences.ts). Tools is one
+// destination, so it can only be pinned as a whole.
 export const destinations = [
   { id: "solve", label: "Solve", to: "/solve", icon: Timer },
   { id: "train", label: "Train", to: "/train", icon: Target },
@@ -25,4 +29,16 @@ export type DestinationId = (typeof destinations)[number]["id"];
 export function destinationForPath(pathname: string) {
   const area = pathname.split("/").find((segment) => segment !== "");
   return destinations.find((destination) => destination.id === area);
+}
+
+export type NavigationPreferences = Preferences<DestinationId>;
+
+export const defaultPreferences: NavigationPreferences = {
+  visible: destinations.map(({ id }) => id),
+  hidden: [],
+};
+
+/** The visible destinations in order: the bar takes the first three, More the rest. */
+export function orderedDestinations({ visible }: NavigationPreferences) {
+  return visible.map((id) => destinationById(destinations, id));
 }

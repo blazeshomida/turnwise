@@ -3,12 +3,14 @@ import type { FocusEvent, ReactNode, Ref, RefObject } from "react";
 
 import { Menu } from "@base-ui/react/menu";
 import { cn } from "cn";
-import { ChevronsUpDown } from "lucide-react";
+import { ArrowUpDown, ChevronsUpDown } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 
 import { MorphMenuPopup } from "./MorphMenuPopup";
 import { slotClass, slotIconClass, slotScrubScaleClass } from "./styles";
+
+export type MenuSheet = "customize";
 
 /** A menu row with Luma's sizes and corners that nest inside a 22px menu with 6px padding. */
 const menuItemClass = cn(
@@ -82,6 +84,7 @@ interface OverflowMenuProps<D extends NavigationDestination> {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   /** Called once the menu has finished closing, for a sheet that waits on it. */
+  onClosed: () => void;
   menuId: string;
   /** The bar's frame: the menu grows out of the whole bar, which fades while it is open. */
   bar: RefObject<HTMLElement | null>;
@@ -91,6 +94,7 @@ interface OverflowMenuProps<D extends NavigationDestination> {
   destinations: readonly D[];
   appName: string;
   renderLink: RenderNavigationLink<D>;
+  onOpenSheet?: ((sheet: MenuSheet) => void) | undefined;
 }
 
 /**
@@ -104,10 +108,11 @@ function focusCurrent(event: FocusEvent<HTMLElement>) {
     ?.focus({ preventScroll: true });
 }
 
-/** The More menu: the app's name, then the destinations that aren't tabs, as links. */
+/** The More menu: the app's name and Customize, then the visible destinations that aren't tabs, as links. */
 export function OverflowMenu<D extends NavigationDestination>({
   open,
   onOpenChange,
+  onClosed,
   menuId,
   bar,
   more,
@@ -115,9 +120,16 @@ export function OverflowMenu<D extends NavigationDestination>({
   destinations,
   appName,
   renderLink,
+  onOpenSheet,
 }: OverflowMenuProps<D>) {
   return (
-    <Menu.Root open={open} onOpenChange={(next) => onOpenChange(next)}>
+    <Menu.Root
+      open={open}
+      onOpenChange={(next) => onOpenChange(next)}
+      onOpenChangeComplete={(isOpen) => {
+        if (!isOpen) onClosed();
+      }}
+    >
       <Menu.Portal container={container}>
         {/* A negative offset lays the menu over the bar, anchored at its bottom centre. */}
         <Menu.Positioner
@@ -145,6 +157,24 @@ export function OverflowMenu<D extends NavigationDestination>({
             <Menu.Group className="flex flex-none items-center justify-between border-b border-border pb-2">
               {/* The lab's header opened a workspace switcher; a todo app has one space, so it names the app. */}
               <Menu.GroupLabel className="px-3 font-medium">{appName}</Menu.GroupLabel>
+              {onOpenSheet && (
+                <Menu.Item
+                  nativeButton
+                  render={
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon-lg"
+                      className="touch-target-44 focus-outline-inset focus-visible:border-transparent focus-visible:ring-0"
+                    />
+                  }
+                  aria-haspopup="dialog"
+                  aria-label="Customize tabs"
+                  onClick={() => onOpenSheet("customize")}
+                >
+                  <ArrowUpDown aria-hidden="true" size={19} />
+                </Menu.Item>
+              )}
             </Menu.Group>
             <div
               className="min-h-0 flex-1 overflow-y-auto overscroll-contain pt-1"

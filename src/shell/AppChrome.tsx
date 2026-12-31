@@ -11,7 +11,9 @@ import { IosTabBar } from "@/components/navigation/ios/IosTabBar";
 import { TabBar } from "@/components/navigation/TabBar";
 import { WidgetsSheet } from "@/screens/solve/WidgetsSheet";
 
-import { destinationForPath, destinations } from "./destinations";
+import { useNavigationPreferences } from "./app-context";
+import { CustomizeSheet } from "./CustomizeNavigation";
+import { destinationForPath, destinations, orderedDestinations } from "./destinations";
 import { LibrarySearchLink } from "./SearchLink";
 
 type ChromeDestination = (typeof destinations)[number];
@@ -43,9 +45,10 @@ interface AppChromeProps {
 }
 
 /**
- * The app's chrome. On phones, the template's floating bar: Solve, Train and
- * Library as tabs, More for the rarely used and global areas (Tools and
- * Settings), and the screen's main action as a round button beside it. On
+ * The app's chrome. On phones, the template's floating bar: the first three
+ * visible areas as tabs (Solve, Train and Library unless customized), More for
+ * the rest (Tools and Settings), and a round button beside it that is always
+ * there, so the bar never moves. On
  * wide screens, the same tabs and action in a bar at the top that can turn
  * into a sidebar listing every area, as on iPad.
  */
@@ -57,6 +60,8 @@ export function AppChrome({
   portalContainer,
 }: AppChromeProps) {
   const router = useRouter();
+  const [preferences] = useNavigationPreferences();
+  const ordered = orderedDestinations(preferences);
   const destination = destinationForPath(pathname);
   const subscribeToNavigation = useCallback(
     (onNavigate: () => void) => router.subscribe("onResolved", onNavigate),
@@ -70,7 +75,7 @@ export function AppChrome({
       <div className={transitionNameClass}>
         <IosSidebar
           title="Turnwise"
-          destinations={destinations}
+          destinations={ordered}
           activeId={destination?.id}
           renderLink={renderLink}
           onHide={() => onPlacementChange("top")}
@@ -85,7 +90,7 @@ export function AppChrome({
       >
         <div className="w-full max-w-lg">
           <IosTabBar
-            tabs={barDestinations(destinations)}
+            tabs={barDestinations(ordered)}
             trailing={<ScreenActionButton action={screenAction} />}
             activeId={destination?.id}
             renderLink={renderLink}
@@ -99,12 +104,13 @@ export function AppChrome({
   return (
     <TabBar
       destination={destination}
-      destinations={destinations}
+      destinations={ordered}
       appName="Turnwise"
       renderLink={renderLink}
       onSelect={select}
       subscribeToNavigation={subscribeToNavigation}
       renderAction={() => <ScreenActionButton action={screenAction} />}
+      Editor={CustomizeSheet}
       portalContainer={portalContainer}
     />
   );

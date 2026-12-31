@@ -1,5 +1,6 @@
 import type { NavigationDestination, RenderNavigationLink } from "./destination";
-import type { ReactNode, RefObject } from "react";
+import type { MenuSheet } from "./OverflowMenu";
+import type { ComponentType, ReactNode, RefObject } from "react";
 
 import { cn } from "cn";
 import { LayoutGroup, motion, useReducedMotion } from "motion/react";
@@ -38,6 +39,7 @@ interface TabBarProps<D extends NavigationDestination> {
   onSelect: (destination: D) => void;
   subscribeToNavigation: (onNavigate: () => void) => () => void;
   renderAction?: (control: ScreenActionControl) => ReactNode;
+  Editor?: ComponentType<ActionControl & { finalFocus: RefObject<HTMLButtonElement | null> }>;
   /** Where the More menu portals to, so it takes the app's theme. */
   portalContainer?: RefObject<HTMLElement | null> | undefined;
 }
@@ -58,6 +60,7 @@ export function TabBar<D extends NavigationDestination>({
   onSelect,
   subscribeToNavigation,
   renderAction,
+  Editor,
   portalContainer,
 }: TabBarProps<D>) {
   const tabs = barDestinations(destinations);
@@ -72,6 +75,9 @@ export function TabBar<D extends NavigationDestination>({
   // State, not a ref: the screen's action reads the chrome while rendering.
   const [chrome, setChrome] = useState<HTMLElement | null>(null);
   const trackRef = useRef<HTMLElement>(null);
+  const [sheet, setSheet] = useState<MenuSheet | null>(null);
+  // Customize closes the menu first; its sheet opens once focus is back on More.
+  const pendingSheet = useRef<MenuSheet | null>(null);
   // A menu takes the place of what it grows from: More's the bar, the screen action's the
   // whole chrome (bar and action). That source shrinks, blurs and fades on one motion.
   const barMotion = sourceMotion(menuOpen, reduceMotion);
@@ -118,6 +124,21 @@ export function TabBar<D extends NavigationDestination>({
       }),
     [subscribeToNavigation],
   );
+
+  function openSheet(next: MenuSheet) {
+    pendingSheet.current = next;
+    setMenuOpen(false);
+  }
+
+  function openPendingSheet() {
+    if (!pendingSheet.current) return;
+    setSheet(pendingSheet.current);
+    pendingSheet.current = null;
+  }
+
+  function closeSheet(isOpen: boolean) {
+    if (!isOpen) setSheet(null);
+  }
 
   return (
     // The floating chrome: the bar grows upward into the More menu, and the screen's action sits beside it.
@@ -218,6 +239,7 @@ export function TabBar<D extends NavigationDestination>({
       <OverflowMenu
         open={menuOpen}
         onOpenChange={setMenuOpen}
+        onClosed={openPendingSheet}
         menuId={menuId}
         bar={anchorRef}
         more={moreRef}
@@ -225,7 +247,11 @@ export function TabBar<D extends NavigationDestination>({
         destinations={overflowDestinations(destinations)}
         appName={appName}
         renderLink={renderLink}
+        onOpenSheet={Editor ? openSheet : undefined}
       />
+      {Editor && (
+        <Editor open={sheet === "customize"} onOpenChange={closeSheet} finalFocus={moreRef} />
+      )}
     </LayoutFooter>
   );
 }

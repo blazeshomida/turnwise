@@ -1,6 +1,8 @@
 import type { LucideIcon } from "lucide-react";
 import type { ComponentProps, ReactElement } from "react";
 
+import { barSize } from "./navigation-preferences";
+
 /** IDs must be unique; "more" is the More slot's reserved id. */
 export interface NavigationDestination<Id extends string = string> {
   id: Id;
@@ -31,9 +33,6 @@ export function destinationById<D extends NavigationDestination>(
   if (!destination) throw new Error(`Unknown destination: ${id}`);
   return destination;
 }
-
-/** The bar always shows this many tabs beside More; the rest are in More. */
-export const barSize = 3;
 
 export function barDestinations<D extends NavigationDestination>(ordered: readonly D[]) {
   return ordered.slice(0, barSize);

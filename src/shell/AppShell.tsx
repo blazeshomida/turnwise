@@ -10,6 +10,7 @@ import { useEdgeSwipeBack } from "@/shell/use-edge-swipe-back";
 import { AppContext } from "./app-context";
 import { AppChrome } from "./AppChrome";
 import { useChromePlacement } from "./chrome-placement";
+import { defaultPreferences } from "./destinations";
 
 /** The room the page leaves for the chrome in each placement. */
 const layoutFrame: Record<ChromePlacement, string | undefined> = {
@@ -63,6 +64,7 @@ export function AppShell() {
   const prefersDark = usePrefersDark();
   const dark = appearance === "dark" || (appearance === "system" && prefersDark);
   const portalContainer = useRef<HTMLDivElement>(null);
+  const [preferences, setPreferences] = useState(defaultPreferences);
   const [timing, setTiming] = useState(false);
   useDocumentAppearance(dark);
   const context = useMemo(
@@ -70,10 +72,12 @@ export function AppShell() {
       appearance,
       setAppearance,
       portalContainer,
+      preferences,
+      updatePreferences: setPreferences,
       timing,
       setTiming,
     }),
-    [appearance, timing],
+    [appearance, preferences, timing],
   );
 
   useEdgeSwipeBack();
