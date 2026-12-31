@@ -181,8 +181,9 @@ export function TabBar<D extends NavigationDestination>({
                 <nav
                   ref={trackRef}
                   aria-label="Mobile destinations"
+                  // Inset 4px on every side, so the pills (radius 26) are concentric with the bar (30).
                   // Vertical swipes still scroll the page; sideways ones scrub across the tabs (bar-scrub.ts).
-                  className="absolute inset-x-1 bottom-1 isolate grid h-12.5 touch-pan-y grid-cols-4 select-none"
+                  className="absolute inset-1 isolate grid touch-pan-y grid-cols-4 select-none"
                   data-scrubbing={scrub.active}
                   {...scrub.handlers}
                 >
