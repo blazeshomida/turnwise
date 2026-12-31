@@ -1,6 +1,5 @@
 import type { ComponentProps, CSSProperties, ReactNode, RefObject } from "react";
 
-import { Drawer } from "@base-ui/react/drawer";
 import { cn } from "cn";
 
 import { cornerSpringEase } from "./menu-motion";
@@ -40,22 +39,20 @@ export function Layout({
       )}
       style={themeStyle}
     >
-      <Drawer.Provider>
-        <PageIndent className={className}>
-          {/* The page clears the safe areas and leaves room below for the floating chrome (72px + 24px). */}
-          <div
-            className={cn(
-              "mx-auto min-h-dvh max-w-xl pt-[env(safe-area-inset-top,0px)] pr-[max(20px,env(safe-area-inset-right,0px))] pb-[calc(96px_+_env(safe-area-inset-bottom,0px))] pl-[max(20px,env(safe-area-inset-left,0px))]",
-              frameClassName,
-            )}
-          >
-            {header}
-            <main>{children}</main>
-          </div>
-        </PageIndent>
-        {footer ? <ChromeIndent>{footer}</ChromeIndent> : null}
-        <div ref={portalContainer} />
-      </Drawer.Provider>
+      <PageIndent className={className}>
+        {/* The page clears the safe areas and leaves room below for the floating chrome (72px + 24px). */}
+        <div
+          className={cn(
+            "mx-auto min-h-dvh max-w-xl pt-[env(safe-area-inset-top,0px)] pr-[max(20px,env(safe-area-inset-right,0px))] pb-[calc(96px_+_env(safe-area-inset-bottom,0px))] pl-[max(20px,env(safe-area-inset-left,0px))]",
+            frameClassName,
+          )}
+        >
+          {header}
+          <main>{children}</main>
+        </div>
+      </PageIndent>
+      {footer ? <ChromeIndent>{footer}</ChromeIndent> : null}
+      <div ref={portalContainer} />
     </div>
   );
 }

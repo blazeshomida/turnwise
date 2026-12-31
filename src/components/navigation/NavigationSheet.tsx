@@ -7,6 +7,7 @@ import { useCallback, useLayoutEffect, useRef, useState, useSyncExternalStore } 
 
 import { Button } from "@/components/ui/button";
 
+import { useSheetDepth } from "./sheet-depth";
 import { glassClass } from "./styles";
 
 export interface SheetControl {
@@ -133,6 +134,10 @@ export function NavigationSheet({
   children,
 }: NavigationSheetProps) {
   const popupRef = useRef<HTMLDivElement>(null);
+  // On screen from opening until the close has finished, while the app responds to it.
+  const [present, setPresent] = useState(false);
+  if (open && !present) setPresent(true);
+  useSheetDepth(popupRef, present);
   const centered = useCentered();
   const fitsContent = fitContent;
   const [fitHeight, setFitHeight] = useState<string | null>(null);
@@ -158,6 +163,7 @@ export function NavigationSheet({
       open={open}
       onOpenChange={onOpenChange}
       onOpenChangeComplete={(isOpen) => {
+        if (!isOpen) setPresent(false);
         // Each opening starts at its opening detent again; a fitted sheet measures again.
         if (!isOpen) {
           fitRef.current = null;
@@ -170,11 +176,7 @@ export function NavigationSheet({
     >
       {trigger && <Drawer.Trigger render={trigger} />}
       <Drawer.Portal container={container}>
-        <Drawer.Backdrop
-          className={backdropClass}
-          data-mobile-backdrop={variant}
-          data-snap-points={detents ? "" : undefined}
-        />
+        <Drawer.Backdrop className={backdropClass} data-mobile-backdrop={variant} />
         <Drawer.Viewport className="pointer-events-none fixed inset-0 z-41 flex items-end justify-center overflow-clip md:items-center md:p-6">
           <Drawer.Popup
             ref={popupRef}
@@ -290,15 +292,11 @@ function Grabber({ detents, onStep }: GrabberProps) {
  * runs at about 85% of the matching sheet's duration (the saved V2.5 fixture).
  */
 const backdropClass = cn(
-  // It only dims the app behind: the app's own layers blur (SheetIndent.tsx). A backdrop
-  // blur here, faded by this element's opacity, laid a blurred copy over the sharp page and
-  // made text and the card's edges glow. With detents it stays at 60% or more at the lowest
-  // one (Base UI's progress is 1 there) and fades fully only as the sheet closes; without
-  // detents it follows the drag down.
-  "fixed inset-0 z-40 bg-black/40 opacity-[calc(1_-_var(--drawer-swipe-progress,0))] data-snap-points:opacity-[calc(1_-_0.4*var(--drawer-swipe-progress,0))]",
-  "transition-opacity duration-255 ease-out data-swiping:duration-0 data-[mobile-backdrop=full]:duration-323",
-  "data-ending-style:opacity-0 data-ending-style:duration-187 data-ending-style:ease-in data-starting-style:opacity-0",
-  "data-[mobile-backdrop=full]:data-ending-style:duration-238 motion-reduce:duration-0!",
+  // It dims the app by how far up the sheet is (sheet-depth.ts), frame by frame, so it
+  // darkens as the sheet rises and lifts as it goes down. The app's own layers blur
+  // (SheetIndent.tsx): a backdrop blur here, faded by this element's opacity, laid a
+  // blurred copy over the sharp page and made text and the card's edges glow.
+  "fixed inset-0 z-40 bg-black/45 opacity-(--sheet-depth,0)",
 );
 
 /** The position Base UI's Drawer drives through its drag and snap offsets. */
