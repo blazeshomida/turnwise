@@ -11,14 +11,17 @@ import { barDestinations, slotFor } from "./destination";
 import { LayoutFooter } from "./Layout";
 import { reducedFade, sourceHidden, sourceIn, sourceOut, sourceShown } from "./menu-motion";
 import { OverflowMenu, MoreButton } from "./OverflowMenu";
-import { glassClass, slotClass, slotIconClass } from "./styles";
+import {
+  glassClass,
+  slotClass,
+  slotIconClass,
+  tabIndicatorClass as indicatorClass,
+} from "./styles";
 
 // Bar geometry follows the reference design. The menus that take the chrome's place
 // (More out of the whole bar, Create out of its button) share menu-motion.ts.
 
 /** The selection pill behind a slot's icon: the translucent menu's highlight. */
-const indicatorClass =
-  "pointer-events-none absolute -z-1 rounded-[inherit] bg-foreground/10 shadow-[0_1px_3px_rgb(0_0_0/8%)]";
 
 interface ActionControl {
   open: boolean;

@@ -19,7 +19,7 @@ interface IosSidebarProps<D extends NavigationDestination> {
 
 const rowClass = cn(
   "flex min-h-11 items-center gap-3 rounded-full px-3 text-[15px] font-medium text-foreground no-underline",
-  "hover:bg-foreground/5 data-[selected=true]:bg-foreground/8 data-[selected=true]:text-blue-500",
+  "hover:bg-foreground/5 data-[selected=true]:bg-foreground/10",
   "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
 );
 

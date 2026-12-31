@@ -12,12 +12,12 @@ import { usePortalContainer } from "@/shell/app-context";
 import { lastUsedSessionId } from "./sessions";
 import { AveragesCard, PlaceholderWidget, TopFacePreview } from "./Widgets";
 
-/** Widgets open at half height and drag up to full. */
-const widgetSnapPoints: Drawer.Root.SnapPoint[] = [0.5, 1];
+/** Widgets open just tall enough for the four tiles and drag up to full. */
+const widgetSnapPoints: Drawer.Root.SnapPoint[] = [1];
 
 /**
  * Solve's Widgets: a toolbar button top right that opens the widgets in a
- * half-height sheet. Apple keeps the tab bar for moving between areas and menus
+ * sheet that fits them, and drags up to full height. Apple keeps the tab bar for moving between areas and menus
  * for short lists of commands, so cards of content belong in a sheet.
  */
 export function WidgetsSheet() {
@@ -31,7 +31,7 @@ export function WidgetsSheet() {
         ref={triggerRef}
         type="button"
         className={cn(
-          "flex size-11 flex-none items-center justify-center rounded-full text-foreground",
+          "relative flex size-11 flex-none items-center justify-center rounded-full text-foreground",
           glassClass,
           "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
         )}
@@ -48,7 +48,7 @@ export function WidgetsSheet() {
         finalFocus={triggerRef}
         variant="full"
         snapPoints={widgetSnapPoints}
-        openSnapPoint={0.5}
+        fitContent
         title="Widgets"
         description="Widgets for this session"
       >

@@ -3,7 +3,7 @@ import type { ReactElement, ReactNode, RefObject } from "react";
 import { Drawer } from "@base-ui/react/drawer";
 import { cn } from "cn";
 import { Check, ChevronLeft, X } from "lucide-react";
-import { useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { Button } from "@/components/ui/button";
 
@@ -36,6 +36,11 @@ interface NavigationSheetProps extends SheetControl {
   snapPoints?: Drawer.Root.SnapPoint[] | undefined;
   /** Where the sheet opens; the tallest snap point if left out. */
   openSnapPoint?: Drawer.Root.SnapPoint | undefined;
+  /**
+   * Opens the sheet just tall enough for its content, with the snap points
+   * above that, in place of openSnapPoint.
+   */
+  fitContent?: boolean | undefined;
   /** On a later step of a flow, Back replaces Close on the leading edge. */
   onBack?: (() => void) | undefined;
   confirm?: SheetConfirm | undefined;
@@ -59,6 +64,26 @@ function useCentered() {
   );
 }
 
+interface FitProbeProps {
+  popup: RefObject<HTMLDivElement | null>;
+  content: RefObject<HTMLDivElement | null>;
+  onFit: (height: string) => void;
+}
+
+/**
+ * Measures, before the sheet is painted, how tall it needs to be to show all
+ * its content: the sheet's height less the content area, plus the content.
+ */
+function FitProbe({ popup, content, onFit }: FitProbeProps) {
+  useLayoutEffect(() => {
+    const sheet = popup.current;
+    const area = content.current;
+    if (!sheet || !area) return;
+    onFit(`${Math.ceil(sheet.offsetHeight - area.clientHeight + area.scrollHeight)}px`);
+  }, [content, onFit, popup]);
+  return null;
+}
+
 /** The next detent up, wrapping back to the shortest, for a tap on the grabber. */
 function nextSnapPoint(
   points: readonly Drawer.Root.SnapPoint[],
@@ -80,15 +105,24 @@ export function NavigationSheet({
   description,
   snapPoints,
   openSnapPoint,
+  fitContent = false,
   onBack,
   confirm,
   children,
 }: NavigationSheetProps) {
   const popupRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
   const centered = useCentered();
-  const detents = centered ? undefined : snapPoints;
-  const openPoint = openSnapPoint ?? snapPoints?.at(-1) ?? null;
+  const fitsContent = fitContent;
+  const [fitHeight, setFitHeight] = useState<string | null>(null);
+  const points = fitsContent && fitHeight ? [fitHeight, ...(snapPoints ?? [1])] : snapPoints;
+  const detents = centered ? undefined : points;
+  const openPoint = fitsContent ? fitHeight : (openSnapPoint ?? snapPoints?.at(-1) ?? null);
   const [snapPoint, setSnapPoint] = useState<Drawer.Root.SnapPoint | null>(openPoint);
+  const onFit = useCallback((height: string) => {
+    setFitHeight(height);
+    setSnapPoint(height);
+  }, []);
 
   return (
     // Base UI's Drawer brings the sheet gestures: swipe down to dismiss with
@@ -165,8 +199,14 @@ export function NavigationSheet({
               )}
               <Drawer.Description className="sr-only">{description}</Drawer.Description>
             </header>
-            <Drawer.Content className="-mx-1 min-h-0 overflow-y-auto overscroll-contain px-1 pt-4 pb-1">
+            <Drawer.Content
+              ref={contentRef}
+              className="-mx-1 min-h-0 overflow-y-auto overscroll-contain px-1 pt-4 pb-1"
+            >
               {children}
+              {fitsContent && !centered && (
+                <FitProbe popup={popupRef} content={contentRef} onFit={onFit} />
+              )}
             </Drawer.Content>
           </Drawer.Popup>
         </Drawer.Viewport>

@@ -1,6 +1,6 @@
 import type { ChromePlacement } from "./chrome-placement";
 
-import { Link } from "@tanstack/react-router";
+import { Link, useRouter } from "@tanstack/react-router";
 
 import type { RenderNavigationLink } from "@/components/navigation/destination";
 import { destinationById } from "@/components/navigation/destination";
@@ -33,6 +33,7 @@ interface AppChromeProps {
  */
 export function AppChrome({ activeId, placement, onPlacementChange }: AppChromeProps) {
   const [preferences] = useNavigationPreferences();
+  const router = useRouter();
   const tabs = tabDestinations(preferences);
   if (placement === "sidebar") {
     return (
@@ -53,6 +54,9 @@ export function AppChrome({ activeId, placement, onPlacementChange }: AppChromeP
       search={searchDestination}
       activeId={activeId}
       renderLink={renderLink}
+      onSelect={(tab) => {
+        void router.navigate({ to: tab.to });
+      }}
       onShowSidebar={placement === "top" ? () => onPlacementChange("sidebar") : undefined}
     />
   );

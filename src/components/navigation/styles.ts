@@ -29,6 +29,10 @@ export const roundActionClass = cn(
   "hover:bg-popover/70 dark:hover:bg-popover/70",
 );
 
+/** The selected tab's pill, shared by both tab bars; it moves between tabs and follows a scrub. */
+export const tabIndicatorClass =
+  "pointer-events-none absolute -z-1 rounded-[inherit] bg-foreground/10 shadow-[0_1px_3px_rgb(0_0_0/8%)]";
+
 export const sectionLabelClass = "px-3 text-sm text-muted-foreground";
 
 /**

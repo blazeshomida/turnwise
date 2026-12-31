@@ -13,7 +13,7 @@ export function SettingsLink() {
     <Link
       to="/settings"
       className={cn(
-        "flex size-11 flex-none items-center justify-center rounded-full text-foreground",
+        "relative flex size-11 flex-none items-center justify-center rounded-full text-foreground",
         glassClass,
         "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
       )}
