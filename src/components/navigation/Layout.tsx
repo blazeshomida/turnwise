@@ -14,19 +14,36 @@ interface LayoutProps {
   portalContainer: RefObject<HTMLDivElement | null>;
   header: ReactNode;
   footer: ReactNode;
+  /** Extra classes for the page and its centred column, such as room for a sidebar. */
+  className?: string | undefined;
+  frameClassName?: string | undefined;
   children: ReactNode;
 }
-export function Layout({ dark, portalContainer, header, footer, children }: LayoutProps) {
+export function Layout({
+  dark,
+  portalContainer,
+  header,
+  footer,
+  className,
+  frameClassName,
+  children,
+}: LayoutProps) {
   return (
     <div
       className={cn(
         "min-h-dvh bg-background text-foreground",
         dark ? "dark scheme-dark" : "scheme-light",
+        className,
       )}
       style={themeStyle}
     >
       {/* The page clears the safe areas and leaves room below for the floating chrome (72px + 24px). */}
-      <div className="mx-auto min-h-dvh max-w-xl pt-[env(safe-area-inset-top,0px)] pr-[max(20px,env(safe-area-inset-right,0px))] pb-[calc(96px_+_env(safe-area-inset-bottom,0px))] pl-[max(20px,env(safe-area-inset-left,0px))]">
+      <div
+        className={cn(
+          "mx-auto min-h-dvh max-w-xl pt-[env(safe-area-inset-top,0px)] pr-[max(20px,env(safe-area-inset-right,0px))] pb-[calc(96px_+_env(safe-area-inset-bottom,0px))] pl-[max(20px,env(safe-area-inset-left,0px))]",
+          frameClassName,
+        )}
+      >
         {header}
         <main>{children}</main>
         {footer}

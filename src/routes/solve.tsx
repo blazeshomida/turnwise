@@ -1,11 +1,6 @@
 import { createRoute, Outlet, redirect } from "@tanstack/react-router";
 
-import {
-  HistoryScreen,
-  HistorySearchScreen,
-  SessionStatsScreen,
-  SolveDetailScreen,
-} from "@/screens/solve/pages";
+import { HistoryScreen, SessionStatsScreen, SolveDetailScreen } from "@/screens/solve/pages";
 import { lastUsedSessionId } from "@/screens/solve/sessions";
 import { SessionSettingsSheet } from "@/screens/solve/sheets";
 import { SessionsOverTimer, TimerLayout } from "@/screens/solve/timer-routes";
@@ -34,7 +29,7 @@ const solveIndexRoute = createRoute({
 const sessionsRoute = createRoute({
   getParentRoute: () => solveRoute,
   path: "sessions",
-  staticData: { screenAction: "widgets", sheet: true },
+  staticData: { sheet: true },
   component: SessionsOverTimer,
 });
 
@@ -48,7 +43,6 @@ const sessionRoute = createRoute({
 const timerRoute = createRoute({
   getParentRoute: () => sessionRoute,
   id: "timer",
-  staticData: { screenAction: "widgets" },
   component: TimerLayout,
 });
 
@@ -67,19 +61,10 @@ const solveDetailRoute = createRoute({
   component: SolveDetailScreen,
 });
 
-const historyRoute = createRoute({ getParentRoute: () => sessionRoute, path: "history" });
-
-const historyIndexRoute = createRoute({
-  getParentRoute: () => historyRoute,
-  path: "/",
-  staticData: { screenAction: "history-search" },
+const historyRoute = createRoute({
+  getParentRoute: () => sessionRoute,
+  path: "history",
   component: HistoryScreen,
-});
-
-const historySearchRoute = createRoute({
-  getParentRoute: () => historyRoute,
-  path: "search",
-  component: HistorySearchScreen,
 });
 
 const sessionStatsRoute = createRoute({
@@ -93,7 +78,7 @@ export const solveTree = solveRoute.addChildren([
   sessionsRoute,
   sessionRoute.addChildren([
     timerRoute.addChildren([timerIndexRoute, sessionSettingsRoute]),
-    historyRoute.addChildren([historyIndexRoute, historySearchRoute]),
+    historyRoute,
     solveDetailRoute,
     sessionStatsRoute,
   ]),

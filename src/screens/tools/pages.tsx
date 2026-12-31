@@ -1,13 +1,14 @@
 import { BackLink, RowLink } from "@/shell/links";
 import { Placeholder } from "@/shell/Placeholder";
 import { Screen } from "@/shell/Screen";
+import { SettingsLink } from "@/shell/SettingsLink";
 
 const keepsNothing = "Tools keep nothing: leaving clears it, and any state lives in the link.";
 
 /** /tools: the tools, one line each. Tools pins to the tab bar only as a whole. */
 export function ToolsScreen() {
   return (
-    <Screen title="Tools">
+    <Screen title="Tools" actions={<SettingsLink />}>
       <Placeholder purpose={`A short list of tools. ${keepsNothing}`} actions={["Open a tool"]}>
         <RowLink to="/tools/timer" description="No scramble, nothing saved">
           Plain timer

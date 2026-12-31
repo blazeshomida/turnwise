@@ -1,17 +1,28 @@
 import type { Appearance } from "./app-context";
+import type { ChromePlacement } from "./chrome-placement";
 
-import { Link, Outlet, useLocation, useMatches, useRouter } from "@tanstack/react-router";
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { Outlet, useLocation, useMatches } from "@tanstack/react-router";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
 import { Layout } from "@/components/navigation/Layout";
-import { TabBar } from "@/components/navigation/TabBar";
-import { WidgetsMenu } from "@/screens/solve/WidgetsMenu";
-import { HistorySearchLink, LibrarySearchLink } from "@/shell/SearchLink";
 import { useEdgeSwipeBack } from "@/shell/use-edge-swipe-back";
 
 import { AppContext } from "./app-context";
-import { CustomizeSheet } from "./CustomizeNavigation";
-import { defaultPreferences, destinationForPath, menuDestinations } from "./destinations";
+import { AppChrome } from "./AppChrome";
+import { useChromePlacement } from "./chrome-placement";
+import { defaultPreferences } from "./destinations";
+
+/** The room the page leaves for the chrome in each placement. */
+const layoutFrame: Record<ChromePlacement, string | undefined> = {
+  bottom: undefined,
+  top: "pt-[calc(86px_+_env(safe-area-inset-top,0px))] pb-10",
+  sidebar: "pb-10",
+};
+
+/** A screen's area is its path's first segment: a tab, Search or Settings. */
+function areaOf(pathname: string) {
+  return pathname.split("/").find((segment) => segment !== "");
+}
 
 const darkQuery = "(prefers-color-scheme: dark)";
 
@@ -42,18 +53,13 @@ function useDocumentAppearance(dark: boolean) {
   }, [dark]);
 }
 
-/** The app frame: the template's floating tab bar with More, and the screen's round action. */
+/** The app frame: the iOS style tab bar, at the bottom on phones and at the top or as a sidebar on wide screens. */
 export function AppShell() {
   const pathname = useLocation({ select: (location) => location.pathname });
   const fullscreen = useMatches({
     select: (matches) => matches.some((match) => match.staticData.fullscreen === true),
   });
-  // The deepest route that names a round action decides it.
-  const screenAction = useMatches({
-    select: (matches) =>
-      matches.findLast((match) => match.staticData.screenAction)?.staticData.screenAction,
-  });
-  const destination = destinationForPath(pathname);
+
   const [appearance, setAppearance] = useState<Appearance>("system");
   const prefersDark = usePrefersDark();
   const dark = appearance === "dark" || (appearance === "system" && prefersDark);
@@ -74,43 +80,23 @@ export function AppShell() {
     [appearance, preferences, timing],
   );
 
-  const router = useRouter();
-  const subscribeToNavigation = useCallback(
-    (onNavigate: () => void) => router.subscribe("onResolved", onNavigate),
-    [router],
-  );
   useEdgeSwipeBack();
   const chromeHidden = timing || fullscreen;
+  const { placement, onPlacementChange } = useChromePlacement();
   return (
     <AppContext value={context}>
       <Layout
         dark={dark}
         portalContainer={portalContainer}
         header={null}
+        className={!chromeHidden && placement === "sidebar" ? "pl-[284px]" : undefined}
+        frameClassName={chromeHidden ? undefined : layoutFrame[placement]}
         footer={
           chromeHidden ? null : (
-            <TabBar
-              destination={destination}
-              destinations={menuDestinations(preferences)}
-              appName="Turnwise"
-              renderLink={(item, props) => (
-                <Link {...props} to={item.to} activeOptions={{ includeSearch: false }} />
-              )}
-              onSelect={(item) => {
-                void router.navigate({ to: item.to });
-              }}
-              subscribeToNavigation={subscribeToNavigation}
-              renderAction={(control) =>
-                screenAction === "widgets" ? (
-                  <WidgetsMenu {...control} />
-                ) : screenAction === "library-search" ? (
-                  <LibrarySearchLink />
-                ) : screenAction === "history-search" ? (
-                  <HistorySearchLink />
-                ) : null
-              }
-              Editor={CustomizeSheet}
-              portalContainer={portalContainer}
+            <AppChrome
+              activeId={areaOf(pathname)}
+              placement={placement}
+              onPlacementChange={onPlacementChange}
             />
           )
         }

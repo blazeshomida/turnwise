@@ -8,7 +8,6 @@ import {
 } from "@/screens/library/browse";
 import {
   CaseScreen,
-  LibrarySearchScreen,
   NewRepertoireScreen,
   RepertoireScreen,
   RepertoiresScreen,
@@ -28,14 +27,6 @@ function validateCaseSearch(search: Record<string, unknown>) {
 const libraryRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "library",
-  staticData: { screenAction: "library-search" },
-});
-
-const searchRoute = createRoute({
-  getParentRoute: () => libraryRoute,
-  path: "search",
-  staticData: { screenAction: "none" },
-  component: LibrarySearchScreen,
 });
 
 const catalogRoute = createRoute({
@@ -96,5 +87,4 @@ export const libraryTree = libraryRoute.addChildren([
   caseRoute,
   repertoiresRoute.addChildren([repertoiresIndexRoute, newRepertoireRoute, repertoireRoute]),
   myAlgorithmsRoute,
-  searchRoute,
 ]);

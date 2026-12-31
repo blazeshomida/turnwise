@@ -3,6 +3,7 @@ import { getRouteApi } from "@tanstack/react-router";
 import { BackLink, RowLink } from "@/shell/links";
 import { Placeholder } from "@/shell/Placeholder";
 import { Screen } from "@/shell/Screen";
+import { SearchField } from "@/shell/SearchField";
 import { useReturnClick } from "@/shell/use-return";
 
 import { sessionLabel } from "./sessions";
@@ -17,38 +18,17 @@ export function HistoryScreen() {
       title="History"
       back={<BackLink to="/solve/$sessionId" params={{ sessionId }} label="Timer" />}
     >
+      <div className="pt-3">
+        <SearchField label="Search solves" placeholder="Time, date, scramble or note" />
+      </div>
       <Placeholder
-        purpose={`Solves in ${sessionLabel(sessionId)}, newest first, with penalties and rolling averages. Later: favourites and search by note.`}
+        purpose={`Solves in ${sessionLabel(sessionId)}, newest first, with penalties and rolling averages. Later: favourites.`}
         actions={["Filter", "Select several", "Delete", "Open a solve"]}
       >
         <RowLink to="/solve/$sessionId/solves/$solveId" params={{ sessionId, solveId: "1" }}>
           A sample solve
         </RowLink>
       </Placeholder>
-    </Screen>
-  );
-}
-
-/** /solve/$sessionId/history/search: search the session's solves. Back returns to History. */
-export function HistorySearchScreen() {
-  const { sessionId } = sessionApi.useParams();
-  const onBack = useReturnClick();
-  return (
-    <Screen
-      title="Search history"
-      back={
-        <BackLink
-          to="/solve/$sessionId/history"
-          params={{ sessionId }}
-          label="History"
-          onClick={onBack}
-        />
-      }
-    >
-      <Placeholder
-        purpose={`Search the solves in ${sessionLabel(sessionId)} by time, date, scramble or note.`}
-        actions={["Search", "Open a solve", "Clear the search"]}
-      />
     </Screen>
   );
 }

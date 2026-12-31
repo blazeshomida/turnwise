@@ -3,9 +3,11 @@ import type { ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
 
 import { useTiming } from "@/shell/app-context";
+import { SettingsLink } from "@/shell/SettingsLink";
 
 import { InsightsHistory } from "./InsightsHistory";
 import { SessionMenu } from "./SessionMenu";
+import { WidgetsSheet } from "./WidgetsSheet";
 
 /** A plain stopwatch for the placeholder timer; nothing is saved. */
 function useStopwatch() {
@@ -59,8 +61,8 @@ interface TimerScreenProps {
 }
 
 /**
- * Solve's timer: the session button top left,
- * Insights and History top right, the scramble then the time in the middle.
+ * Solve's timer: the session button top left, then Insights and History,
+ * Widgets and Settings top right, the scramble then the time in the middle.
  * While it runs, everything else steps aside and any tap stops it.
  */
 export function TimerScreen({ sessionId, children }: TimerScreenProps) {
@@ -86,7 +88,11 @@ export function TimerScreen({ sessionId, children }: TimerScreenProps) {
       {timing ? null : (
         <header className="flex min-h-11 items-center justify-between gap-3 pt-4">
           <SessionMenu sessionId={sessionId} />
-          <InsightsHistory sessionId={sessionId} />
+          <div className="flex items-center gap-2">
+            <InsightsHistory sessionId={sessionId} />
+            <WidgetsSheet />
+            <SettingsLink />
+          </div>
         </header>
       )}
       <section className="flex min-h-[65dvh] flex-col items-center justify-center gap-8 text-center">

@@ -3,7 +3,6 @@ import { getRouteApi } from "@tanstack/react-router";
 import { BackLink, RowLink } from "@/shell/links";
 import { Placeholder } from "@/shell/Placeholder";
 import { Screen } from "@/shell/Screen";
-import { useReturnClick } from "@/shell/use-return";
 
 import { BrowseYoursSwitch } from "./BrowseYoursSwitch";
 import { sampleCaseId, sampleRepertoireId } from "./samples";
@@ -95,19 +94,6 @@ export function RepertoireScreen() {
           A sample case
         </RowLink>
       </Placeholder>
-    </Screen>
-  );
-}
-
-/** /library/search: search algorithms and cases. Back returns to the Library screen it opened from. */
-export function LibrarySearchScreen() {
-  const onBack = useReturnClick();
-  return (
-    <Screen title="Search" back={<BackLink to="/library" label="Library" onClick={onBack} />}>
-      <Placeholder
-        purpose="Algorithm and case search, with recent searches and each result's learning status."
-        actions={["Search by name or notation", "Open a case", "Clear recent searches"]}
-      />
     </Screen>
   );
 }

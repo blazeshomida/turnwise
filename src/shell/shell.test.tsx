@@ -2,11 +2,10 @@ import { createMemoryHistory, createRouter, RouterProvider } from "@tanstack/rea
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vite-plus/test";
 
-import { barDestinations } from "@/components/navigation/destination";
 import { homeRedirect, router } from "@/router";
 import { lastUsedTimerRedirect } from "@/routes/solve";
 
-import { defaultPreferences, destinationForPath, menuDestinations } from "./destinations";
+import { defaultPreferences, destinationForPath, tabDestinations } from "./destinations";
 
 async function render(path: string) {
   const instance = createRouter({
@@ -22,10 +21,17 @@ const selectedSlots = (html: string) =>
   html.match(/data-mobile-slot="[^"]+" data-selected="true"/g) ?? [];
 
 describe("the tab bar", () => {
-  it("shows Solve, Train and Library, with Tools and Settings in More", () => {
-    const ordered = menuDestinations(defaultPreferences);
-    expect(barDestinations(ordered).map(({ id }) => id)).toEqual(["solve", "train", "library"]);
-    expect(ordered.slice(3).map(({ id }) => id)).toEqual(["tools", "settings"]);
+  it("shows Solve, Train, Library and Tools as tabs, with Search apart and no More", async () => {
+    expect(tabDestinations(defaultPreferences).map(({ id }) => id)).toEqual([
+      "solve",
+      "train",
+      "library",
+      "tools",
+    ]);
+    const { html } = await render("/library");
+    expect(html).toContain('data-mobile-slot="search"');
+    expect(html).not.toContain('data-mobile-slot="more"');
+    expect(html).toMatch(/data-mobile-slot="library"[^>]*>.*?Library<\/a>/);
   });
 
   it("picks the area from the path's first segment", () => {
@@ -43,7 +49,7 @@ describe("Solve", () => {
     });
   });
 
-  it("lays out the timer: session button, Insights and History, scramble, Widgets", async () => {
+  it("lays out the timer: session button, Insights, History, Widgets and Settings", async () => {
     const { html } = await render("/solve/3x3-main");
     expect(html).toContain('aria-label="Session: 3x3 · Main"');
     expect(html).toContain('aria-label="Insights"');
@@ -51,42 +57,29 @@ describe("Solve", () => {
     expect(html).toContain('aria-label="Scramble"');
     expect(html).toContain('aria-label="Start timer"');
     expect(html).toContain('aria-label="Widgets"');
+    expect(html).toContain('aria-label="Settings"');
     expect(selectedSlots(html)).toEqual(['data-mobile-slot="solve" data-selected="true"']);
   });
 
-  it("keeps the widgets closed until the button opens them", async () => {
+  it("opens Widgets as a sheet from the toolbar, closed at first", async () => {
     const { html } = await render("/solve/3x3-main");
-    expect(html).toMatch(/<button(?=[^>]*aria-label="Widgets")(?=[^>]*aria-haspopup="menu")/);
+    expect(html).toMatch(/<button(?=[^>]*aria-label="Widgets")(?=[^>]*aria-haspopup="dialog")/);
     expect(html).not.toContain("ao100");
   });
 
-  it.each([
-    ["/solve/3x3-main", "Widgets"],
-    ["/library", "Search"],
-    ["/library/sets/oll", "Search"],
-    ["/solve/3x3-main/history", "Search"],
-  ])("gives %s the round %s action", async (path, label) => {
-    const { html } = await render(path);
-    expect(html).toContain(`aria-label="${label}"`);
-    const other = label === "Widgets" ? "Search" : "Widgets";
-    expect(html).not.toContain(`aria-label="${other}"`);
+  it("puts a search field at the top of History", async () => {
+    const { html } = await render("/solve/3x3-main/history");
+    expect(html).toContain('type="search"');
+    expect(html).toContain("Search solves");
   });
 
-  it.each([
-    ["/library/search", "Back to Library"],
-    ["/solve/3x3-main/history/search", "Back to History"],
-  ])("shows %s as a pushed search page without a round action", async (path, back) => {
-    const { html } = await render(path);
-    expect(html).toContain(`aria-label="${back}"`);
-    expect(html).not.toContain('aria-label="Search"');
-    expect(html).not.toContain('aria-label="Widgets"');
-  });
-
-  it("leaves the round action off tabs that have none", async () => {
-    const { html } = await render("/train");
-    expect(html).not.toContain('aria-label="Widgets"');
-    expect(html).not.toContain('aria-label="Search"');
-  });
+  it.each(["/train", "/library", "/tools"])(
+    "puts Settings at the top right of %s",
+    async (path) => {
+      const { html } = await render(path);
+      expect(html).toContain('aria-label="Settings"');
+    },
+  );
 
   it.each(["/solve/3x3-main/history", "/solve/3x3-main/stats"])(
     "shows %s as a pushed page without the Widgets button",
@@ -107,20 +100,18 @@ const placeholders = [
   ["/train/history", "Training history", "train"],
   ["/library", "Library", "library"],
   ["/library/puzzles/3x3", "3x3", "library"],
-  ["/library/search", "Search", "library"],
+  ["/search", "Search", "search"],
   ["/library/sets/oll", "OLL", "library"],
   ["/library/cases/pll-t?set=pll", "Case", "library"],
   ["/library/repertoires", "Library", "library"],
   ["/library/repertoires/new", "New repertoire", "library"],
   ["/library/repertoires/cfop", "Repertoire", "library"],
   ["/library/my-algorithms", "My algorithms", "library"],
-  ["/tools", "Tools", "more"],
-  ["/tools/timer", "Plain timer", "more"],
-  ["/tools/scrambles", "Scramble batch", "more"],
-  ["/tools/reconstruct", "Reconstruction", "more"],
-  ["/tools/visualize", "Visualizer", "more"],
-  ["/settings", "Settings", "more"],
-  ["/settings/tabs", "Customize tabs", "more"],
+  ["/tools", "Tools", "tools"],
+  ["/tools/timer", "Plain timer", "tools"],
+  ["/tools/scrambles", "Scramble batch", "tools"],
+  ["/tools/reconstruct", "Reconstruction", "tools"],
+  ["/tools/visualize", "Visualizer", "tools"],
 ] as const;
 
 describe("every planned route", () => {
@@ -128,6 +119,16 @@ describe("every planned route", () => {
     const { html } = await render(path);
     expect(html).toMatch(new RegExp(`<h1[^>]*>${title}</h1>`));
     expect(selectedSlots(html)).toEqual([`data-mobile-slot="${slot}" data-selected="true"`]);
+  });
+
+  it.each([
+    ["/settings", "Settings"],
+    ["/settings/tabs", "Customize tabs"],
+  ])("renders %s as a pushed page with no tab selected", async (path, title) => {
+    const { html } = await render(path);
+    expect(html).toMatch(new RegExp(`<h1[^>]*>${title}</h1>`));
+    expect(html).toContain('aria-label="Back to');
+    expect(selectedSlots(html)).toEqual([]);
   });
 
   it("carries the set into Practice setup", async () => {
