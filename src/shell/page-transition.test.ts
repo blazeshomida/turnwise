@@ -35,6 +35,10 @@ describe("page transitions", () => {
     expect(change("/solve/3x3-main", 1, "/solve/3x3-main/settings", 2)).toBe(false);
   });
 
+  it("doesn't slide a replaced entry, such as a segmented control", () => {
+    expect(change("/library", 2, "/library/repertoires", 2)).toBe(false);
+  });
+
   it("skips a change that keeps the path", () => {
     expect(change("/library", 1, "/library", 2)).toBe(false);
   });

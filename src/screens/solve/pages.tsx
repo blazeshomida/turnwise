@@ -4,7 +4,6 @@ import { BackLink, RowLink } from "@/shell/links";
 import { Placeholder } from "@/shell/Placeholder";
 import { Screen } from "@/shell/Screen";
 import { SearchField } from "@/shell/SearchField";
-import { useReturnClick } from "@/shell/use-return";
 
 import { sessionLabel } from "./sessions";
 
@@ -39,18 +38,10 @@ export function HistoryScreen() {
  */
 export function SolveDetailScreen() {
   const { sessionId } = sessionApi.useParams();
-  const onBack = useReturnClick();
   return (
     <Screen
       title="Solve"
-      back={
-        <BackLink
-          to="/solve/$sessionId/history"
-          params={{ sessionId }}
-          label="History"
-          onClick={onBack}
-        />
-      }
+      back={<BackLink to="/solve/$sessionId/history" params={{ sessionId }} label="History" />}
     >
       <Placeholder
         purpose="Time, scramble and its visual, penalty, timestamp and notes; later the reconstruction and phase splits."

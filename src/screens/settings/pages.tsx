@@ -5,7 +5,6 @@ import { ItemGroup } from "@/components/ui/item";
 import { CustomizeTabs } from "@/shell/CustomizeNavigation";
 import { BackLink, RowLink } from "@/shell/links";
 import { Screen } from "@/shell/Screen";
-import { useReturnClick } from "@/shell/use-return";
 
 import { DisplayRow } from "./DisplayRow";
 
@@ -14,12 +13,8 @@ import { DisplayRow } from "./DisplayRow";
  * first screen. Back returns to that screen, or to Solve on a direct visit.
  */
 export function SettingsScreen() {
-  const onBack = useReturnClick();
   return (
-    <Screen
-      title="Settings"
-      back={<BackLink to="/solve" label="previous screen" onClick={onBack} />}
-    >
+    <Screen title="Settings" back={<BackLink to="/solve" label="previous screen" />}>
       <div className="grid gap-4 pt-4">
         <ItemGroup render={<div />}>
           <DisplayRow />

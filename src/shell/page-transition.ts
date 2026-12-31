@@ -1,5 +1,24 @@
 import { destinationForPath } from "./destinations";
 
+/**
+ * Safari's own edge swipe already animates going back; the popstate it fires
+ * says so with hasUAVisualTransition. That navigation skips our slide, so the
+ * page doesn't slide a second time.
+ */
+let browserAnimatedBack = false;
+if (typeof window !== "undefined") {
+  window.addEventListener("popstate", (event) => {
+    browserAnimatedBack = event.hasUAVisualTransition;
+  });
+}
+
+/** Takes the flag for the navigation it belongs to. */
+function takeBrowserAnimatedBack() {
+  const animated = browserAnimatedBack;
+  browserAnimatedBack = false;
+  return animated;
+}
+
 /** The router's own key for a history entry's position. */
 const historyIndex = "__TSR_index";
 
@@ -18,7 +37,9 @@ interface LocationChange<L extends PageLocation> {
 /**
  * The view transition for a navigation, as iOS moves between screens: within
  * an area, a new page pushes in from the right and going back pops it off. A
- * tab switch, a sheet route and a search-only change don't animate.
+ * tab switch, a sheet route, a replaced entry (such as a segmented control)
+ * and a search-only change don't animate, and neither does a back the browser
+ * already animated.
  *
  * `isSheet` says whether a location is a sheet route, which slides up on its
  * own. Back is told apart from push by the history index the router keeps.
@@ -27,10 +48,14 @@ export function pageTransitionTypes<L extends PageLocation>(
   { fromLocation, toLocation, pathChanged }: LocationChange<L>,
   isSheet: (location: L) => boolean,
 ): string[] | false {
-  if (!fromLocation || !pathChanged) return false;
+  const browserAnimated = takeBrowserAnimatedBack();
+  if (!fromLocation || !pathChanged || browserAnimated) return false;
   const fromArea = destinationForPath(fromLocation.pathname)?.id;
   const toArea = destinationForPath(toLocation.pathname)?.id;
   if (fromArea !== toArea) return false;
   if (isSheet(fromLocation) || isSheet(toLocation)) return false;
-  return toLocation.state[historyIndex] < fromLocation.state[historyIndex] ? ["pop"] : ["push"];
+  const from = fromLocation.state[historyIndex];
+  const to = toLocation.state[historyIndex];
+  if (to === from) return false;
+  return to < from ? ["pop"] : ["push"];
 }

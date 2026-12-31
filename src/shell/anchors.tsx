@@ -7,20 +7,38 @@ import { glassClass } from "@/components/navigation/styles";
 import { buttonVariants } from "@/components/ui/button";
 import { Item, ItemContent, ItemDescription, ItemTitle } from "@/components/ui/item";
 
+import { useReturnClick } from "./use-return";
+
 const headerBackClass = cn(
   buttonVariants({ variant: "ghost", size: "icon-lg" }),
   "touch-target-44 focus-outline-inset focus-visible:border-transparent focus-visible:ring-0",
   glassClass,
 );
 
-/** The pushed-page header's glass back button, as a plain anchor. */
+/**
+ * The pushed-page header's glass back button, as a plain anchor. Like iOS's
+ * Back, a plain click returns to the previous screen in history, so it pops
+ * the page; its link is the fallback when there is no previous screen.
+ */
 export function BackAnchor({
   label,
   className,
+  href,
+  onClick,
   ...props
 }: ComponentProps<"a"> & { label: string }) {
+  const returnClick = useReturnClick();
   return (
-    <a {...props} className={cn(headerBackClass, className)} aria-label={`Back to ${label}`}>
+    <a
+      {...props}
+      href={href}
+      onClick={(event) => {
+        returnClick(event);
+        onClick?.(event);
+      }}
+      className={cn(headerBackClass, className)}
+      aria-label={`Back to ${label}`}
+    >
       <ChevronLeft aria-hidden="true" />
     </a>
   );
