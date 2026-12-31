@@ -2,8 +2,8 @@ import type { ReactElement, ReactNode, RefObject } from "react";
 
 import { Drawer } from "@base-ui/react/drawer";
 import { cn } from "cn";
-import { X } from "lucide-react";
-import { useRef } from "react";
+import { Check, ChevronLeft, X } from "lucide-react";
+import { useRef, useState, useSyncExternalStore } from "react";
 
 import { Button } from "@/components/ui/button";
 
@@ -16,15 +16,54 @@ export interface SheetControl {
   onOpenChangeComplete?: ((open: boolean) => void) | undefined;
 }
 
+/** The header's trailing Done button: grey until the task can finish, then filled. */
+export interface SheetConfirm {
+  label: string;
+  onConfirm: () => void;
+  disabled?: boolean | undefined;
+}
+
 interface NavigationSheetProps extends SheetControl {
   container: RefObject<HTMLDivElement | null>;
   trigger?: ReactElement | undefined;
   variant: "full" | "partial";
-  /** Heights the sheet can rest at, as Base UI snap points; the last is where it opens. */
+  /**
+   * Heights the sheet can rest at (detents), as Base UI snap points, shortest first.
+   * Tapping the grabber steps through them. Wide screens show a centred sheet instead.
+   */
   snapPoints?: Drawer.Root.SnapPoint[] | undefined;
+  /** Where the sheet opens; the tallest snap point if left out. */
+  openSnapPoint?: Drawer.Root.SnapPoint | undefined;
+  /** On a later step of a flow, Back replaces Close on the leading edge. */
+  onBack?: (() => void) | undefined;
+  confirm?: SheetConfirm | undefined;
   title: string;
   description: string;
   children: ReactNode;
+}
+
+/** Tablets and wider show a centred sheet over the dimmed page, as on iPad. */
+const centeredQuery = "(min-width: 768px)";
+
+function useCentered() {
+  return useSyncExternalStore(
+    (onChange) => {
+      const query = window.matchMedia(centeredQuery);
+      query.addEventListener("change", onChange);
+      return () => query.removeEventListener("change", onChange);
+    },
+    () => window.matchMedia(centeredQuery).matches,
+    () => false,
+  );
+}
+
+/** The next detent up, wrapping back to the shortest, for a tap on the grabber. */
+function nextSnapPoint(
+  points: readonly Drawer.Root.SnapPoint[],
+  current: Drawer.Root.SnapPoint | null,
+) {
+  const index = current === null ? -1 : points.indexOf(current);
+  return points[(index + 1) % points.length] ?? null;
 }
 
 export function NavigationSheet({
@@ -38,10 +77,16 @@ export function NavigationSheet({
   title,
   description,
   snapPoints,
+  openSnapPoint,
+  onBack,
+  confirm,
   children,
 }: NavigationSheetProps) {
   const popupRef = useRef<HTMLDivElement>(null);
-  const openPoint = snapPoints?.at(-1) ?? null;
+  const centered = useCentered();
+  const detents = centered ? undefined : snapPoints;
+  const openPoint = openSnapPoint ?? snapPoints?.at(-1) ?? null;
+  const [snapPoint, setSnapPoint] = useState<Drawer.Root.SnapPoint | null>(openPoint);
 
   return (
     // Base UI's Drawer brings the sheet gestures: swipe down to dismiss with
@@ -50,47 +95,72 @@ export function NavigationSheet({
     <Drawer.Root
       open={open}
       onOpenChange={onOpenChange}
-      onOpenChangeComplete={onOpenChangeComplete}
-      {...(snapPoints ? { snapPoints, defaultSnapPoint: openPoint } : {})}
+      onOpenChangeComplete={(isOpen) => {
+        // Each opening starts at its opening detent again.
+        if (!isOpen) setSnapPoint(openPoint);
+        onOpenChangeComplete?.(isOpen);
+      }}
+      {...(detents ? { snapPoints: detents, snapPoint, onSnapPointChange: setSnapPoint } : {})}
     >
       {trigger && <Drawer.Trigger render={trigger} />}
       <Drawer.Portal container={container}>
         <Drawer.Backdrop className={backdropClass} data-mobile-backdrop={variant} />
-        <Drawer.Viewport className="pointer-events-none fixed inset-0 z-41 flex items-end justify-center overflow-clip">
+        <Drawer.Viewport className="pointer-events-none fixed inset-0 z-41 flex items-end justify-center overflow-clip md:items-center md:p-6">
           <Drawer.Popup
             ref={popupRef}
             initialFocus={popupRef}
             finalFocus={finalFocus}
             className={sheetClass}
             data-mobile-sheet={variant}
-            data-snap-points={snapPoints ? "" : undefined}
+            data-snap-points={detents ? "" : undefined}
           >
-            {/* The grabber shows the sheet can be dragged; drag down anywhere on the sheet to dismiss it. */}
-            <span
-              className="absolute top-1.5 left-1/2 h-[5px] w-9 -translate-x-1/2 rounded-full bg-foreground/22"
-              aria-hidden="true"
-              data-mobile-grabber=""
+            <Grabber
+              detents={detents}
+              onStep={() => detents && setSnapPoint(nextSnapPoint(detents, snapPoint))}
             />
             {/*
-             * A compact centred header; its divider spans the sheet edge to edge. On touch
-             * screens the grabber and a downward drag dismiss the sheet, so the close button
-             * is visually hidden there but stays for keyboards and screen readers.
+             * The iOS sheet header: a round Close (or Back on a later step) leading, the
+             * title centred, and Done trailing when the sheet has a task to finish.
+             * Dragging down anywhere on the sheet also dismisses it.
              */}
-            <header className="ms-[calc(-1_*_var(--sheet-pad-left))] me-[calc(-1_*_var(--sheet-pad-right))] grid flex-none grid-cols-[44px_1fr_44px] items-center gap-2 border-b border-border pr-(--sheet-pad-right) pb-4 pl-(--sheet-pad-left) text-center">
-              <Drawer.Close
-                render={
-                  <Button
-                    variant="secondary"
-                    size="icon-lg"
-                    className="touch-target-44 pointer-coarse:sr-only pointer-coarse:focus-visible:not-sr-only"
-                  />
-                }
-                aria-label="Close sheet"
-              >
-                <X aria-hidden="true" />
-              </Drawer.Close>
-              <Drawer.Title className="col-start-2 text-base font-semibold">{title}</Drawer.Title>
-              <span aria-hidden="true" />
+            <header className="grid flex-none grid-cols-[44px_1fr_44px] items-center gap-2 pb-3 text-center">
+              {onBack ? (
+                <Button
+                  variant="secondary"
+                  size="icon-lg"
+                  className={roundHeaderButtonClass}
+                  aria-label="Back"
+                  onClick={onBack}
+                >
+                  <ChevronLeft aria-hidden="true" />
+                </Button>
+              ) : (
+                <Drawer.Close
+                  render={
+                    <Button variant="secondary" size="icon-lg" className={roundHeaderButtonClass} />
+                  }
+                  aria-label="Close sheet"
+                >
+                  <X aria-hidden="true" />
+                </Drawer.Close>
+              )}
+              <Drawer.Title className="text-base font-semibold">{title}</Drawer.Title>
+              {confirm ? (
+                <Button
+                  size="icon-lg"
+                  className={cn(
+                    roundHeaderButtonClass,
+                    "bg-blue-500 text-white hover:bg-blue-500/90 disabled:bg-secondary disabled:text-muted-foreground disabled:opacity-100",
+                  )}
+                  aria-label={confirm.label}
+                  disabled={confirm.disabled}
+                  onClick={confirm.onConfirm}
+                >
+                  <Check aria-hidden="true" />
+                </Button>
+              ) : (
+                <span aria-hidden="true" />
+              )}
               <Drawer.Description className="sr-only">{description}</Drawer.Description>
             </header>
             <Drawer.Content className="-mx-1 min-h-0 overflow-y-auto overscroll-contain px-1 pt-4 pb-1">
@@ -100,6 +170,44 @@ export function NavigationSheet({
         </Drawer.Viewport>
       </Drawer.Portal>
     </Drawer.Root>
+  );
+}
+
+/** The header's round buttons, at the 44px touch target. */
+const roundHeaderButtonClass =
+  "touch-target-44 size-11 rounded-full focus-outline-inset focus-visible:border-transparent focus-visible:ring-0";
+
+interface GrabberProps {
+  detents: readonly Drawer.Root.SnapPoint[] | undefined;
+  onStep: () => void;
+}
+
+/**
+ * The grabber shows the sheet can be dragged. On a resizable sheet it is also a
+ * button: a tap, or VoiceOver, steps to the next height.
+ */
+function Grabber({ detents, onStep }: GrabberProps) {
+  const bar = (
+    <span className="block h-[5px] w-9 rounded-full bg-foreground/22" aria-hidden="true" />
+  );
+  const place = "absolute top-0 left-1/2 flex -translate-x-1/2 justify-center md:hidden";
+  if (!detents || detents.length < 2) {
+    return (
+      <span className={cn(place, "pt-1.5")} data-mobile-grabber="">
+        {bar}
+      </span>
+    );
+  }
+  return (
+    <button
+      type="button"
+      className={cn(place, "h-5 w-16 pt-1.5 outline-none focus-visible:outline-2")}
+      aria-label="Resize sheet"
+      onClick={onStep}
+      data-mobile-grabber=""
+    >
+      {bar}
+    </button>
   );
 }
 
@@ -136,6 +244,8 @@ const sheetClass = cn(
   // still shows above it and the sheet keeps its rounded top corners at every height.
   "data-[mobile-sheet=full]:h-[calc(100dvh_-_max(12px,env(safe-area-inset-top,0px))_-_10px)] data-[mobile-sheet=full]:pt-4",
   sheetOffset,
+  // Tablets and wider: a centred sheet with all corners rounded, rising from below the screen.
+  "md:h-auto! md:max-h-[min(44rem,85dvh)]! md:rounded-[28px] md:pt-5! md:data-ending-style:[transform:translateY(100dvh)] md:data-starting-style:[transform:translateY(100dvh)]",
   "transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] data-swiping:duration-0 data-swiping:select-none data-[mobile-sheet=full]:duration-380",
   "data-ending-style:[transform:translateY(100%)] data-starting-style:[transform:translateY(100%)]",
   "data-ending-style:duration-[calc(var(--drawer-swipe-strength,1)_*_220ms)] data-ending-style:ease-[cubic-bezier(0.4,0,1,1)]",

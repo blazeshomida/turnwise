@@ -1,3 +1,4 @@
+import type { Drawer } from "@base-ui/react/drawer";
 import type { ReactNode } from "react";
 
 import { useEffect, useRef, useState } from "react";
@@ -10,6 +11,8 @@ interface RouteSheetProps {
   description?: string;
   /** Where the route goes once the sheet has finished closing. */
   onClosed: () => void;
+  /** A trailing Done button that closes the sheet, with this label for assistive tech. */
+  doneLabel?: string;
   children: ReactNode;
 }
 
@@ -17,7 +20,10 @@ interface RouteSheetProps {
  * A full-screen sheet that is its own route: it opens with
  * the route and, once dismissed, hands back to the screen beneath.
  */
-export function RouteSheet({ title, description, onClosed, children }: RouteSheetProps) {
+/** Route sheets open at half height (iOS's medium detent) and drag up to full. */
+const routeSnapPoints: Drawer.Root.SnapPoint[] = [0.5, 1];
+
+export function RouteSheet({ title, description, onClosed, doneLabel, children }: RouteSheetProps) {
   const container = usePortalContainer();
   // It mounts closed and opens on the next frame: Base UI animates a sheet in only when
   // it goes from closed to open, so one that mounts open would appear without sliding up.
@@ -40,6 +46,9 @@ export function RouteSheet({ title, description, onClosed, children }: RouteShee
         if (!isOpen && opened.current) onClosed();
       }}
       variant="full"
+      snapPoints={routeSnapPoints}
+      openSnapPoint={0.5}
+      confirm={doneLabel ? { label: doneLabel, onConfirm: () => setOpen(false) } : undefined}
       title={title}
       description={description ?? title}
     >

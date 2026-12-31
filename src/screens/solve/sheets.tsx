@@ -42,7 +42,7 @@ export function SessionSettingsSheet() {
   const { sessionId } = sessionApi.useParams();
   const close = useBackToTimer(sessionId);
   return (
-    <RouteSheet title="Session settings" onClosed={close}>
+    <RouteSheet title="Session settings" onClosed={close} doneLabel="Done">
       <Placeholder
         purpose={`Settings for ${sessionLabel(sessionId)}: averages shown, extra stats, timer hold, inspection, penalties, icon and colour.`}
         actions={["Change a setting", "Pin the session", "Copy settings from another session"]}
