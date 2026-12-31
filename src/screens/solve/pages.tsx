@@ -3,7 +3,6 @@ import { getRouteApi } from "@tanstack/react-router";
 import { BackLink, RowLink } from "@/shell/links";
 import { Placeholder } from "@/shell/Placeholder";
 import { Screen } from "@/shell/Screen";
-import { useReturnClick } from "@/shell/use-return";
 
 import { sessionLabel } from "./sessions";
 
@@ -32,18 +31,10 @@ export function HistoryScreen() {
 /** /solve/$sessionId/history/search: search the session's solves. Back returns to History. */
 export function HistorySearchScreen() {
   const { sessionId } = sessionApi.useParams();
-  const onBack = useReturnClick();
   return (
     <Screen
       title="Search history"
-      back={
-        <BackLink
-          to="/solve/$sessionId/history"
-          params={{ sessionId }}
-          label="History"
-          onClick={onBack}
-        />
-      }
+      back={<BackLink to="/solve/$sessionId/history" params={{ sessionId }} label="History" />}
     >
       <Placeholder
         purpose={`Search the solves in ${sessionLabel(sessionId)} by time, date, scramble or note.`}
@@ -59,18 +50,10 @@ export function HistorySearchScreen() {
  */
 export function SolveDetailScreen() {
   const { sessionId } = sessionApi.useParams();
-  const onBack = useReturnClick();
   return (
     <Screen
       title="Solve"
-      back={
-        <BackLink
-          to="/solve/$sessionId/history"
-          params={{ sessionId }}
-          label="History"
-          onClick={onBack}
-        />
-      }
+      back={<BackLink to="/solve/$sessionId/history" params={{ sessionId }} label="History" />}
     >
       <Placeholder
         purpose="Time, scramble and its visual, penalty, timestamp and notes; later the reconstruction and phase splits."
