@@ -1,4 +1,4 @@
-import type { NavigationPreferences } from "./navigation-preferences";
+import type { NavigationPreferences } from "./destinations";
 import type { RefObject } from "react";
 
 import { createContext, use } from "react";

@@ -5,8 +5,7 @@ import type { SheetControl } from "@/components/navigation/NavigationSheet";
 import { NavigationSheet } from "@/components/navigation/NavigationSheet";
 
 import { useNavigationPreferences, usePortalContainer } from "./app-context";
-import { destinations } from "./destinations";
-import { defaultPreferences } from "./navigation-preferences";
+import { defaultPreferences, destinations } from "./destinations";
 
 export function CustomizeTabs() {
   const [preferences, updatePreferences] = useNavigationPreferences();

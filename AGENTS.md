@@ -13,7 +13,9 @@ The app is a client-side React SPA at the repository root, started from the Line
 - `src/routes/` owns code-based route definitions, one file per area, joined in `src/router.tsx`. Route components are function declarations below the route definitions, so `route.useParams()` stays typed.
 - `src/screens/<area>/` owns each area's screens. Screens that aren't built yet use `Placeholder` with their purpose and planned actions, and link to the screens they lead to.
 - Sheets that are routes (sessions, session settings, solve detail) render over the timer with `RouteSheet` and navigate back once closed.
-- Route `staticData` carries shell facts only: `fullscreen` (the tab bar steps aside) and `screenAction` (the round button beside the bar).
+- Route `staticData` carries shell facts only: `fullscreen` (the tab bar steps aside) and `screenAction` (the round button beside the bar). Its type is declared in `src/router.tsx`.
+- Keep code next to the component that uses it. A plain `.ts` module is for code that several files share, such as `src/shell/destinations.ts` or `src/screens/solve/sessions.ts`.
+- Styling is Tailwind in each component. `src/index.css` holds only the theme tokens, the font and two shared utilities (`touch-target-44`, `focus-outline-inset`). Menus and popovers share one open and close motion, `popupGrowClass` in `src/components/ui/motion.ts`; use the `components/ui` parts rather than restyling menus.
 - `src/app-path.ts` and `public/manifest.webmanifest` must agree; `app-path.test.tsx` checks them.
 - `vercel.json` sends unknown paths to `index.html` for deep links. App code stays host-agnostic.
 - Keep generated dependencies, build output and coverage out of Git. Do not commit private datasets, credentials or local environment files.

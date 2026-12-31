@@ -13,7 +13,7 @@ export function SettingsScreen() {
   return (
     <Screen title="Settings">
       <div className="grid gap-4 pt-4">
-        <ItemGroup render={<div />} className="turnwise-group">
+        <ItemGroup render={<div />}>
           <DisplayRow />
           <RowLink to="/settings/tabs">Customize tabs</RowLink>
         </ItemGroup>

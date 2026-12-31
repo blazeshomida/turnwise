@@ -1,5 +1,5 @@
 /** Sample sessions for the placeholder shell; real sessions come with the data model. */
-export interface SessionSummary {
+interface SessionSummary {
   id: string;
   event: string;
   name: string;

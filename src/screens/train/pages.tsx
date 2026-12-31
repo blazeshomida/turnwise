@@ -4,10 +4,26 @@ import { BackLink, RowLink } from "@/shell/links";
 import { Placeholder } from "@/shell/Placeholder";
 import { Screen } from "@/shell/Screen";
 
-import { describePracticeSearch } from "./practice-search";
-
 const practiceSetupApi = getRouteApi("/train/practice/new");
 const runApi = getRouteApi("/train/session/$trainingId");
+
+/** Plain words for the carried selection, or undefined when nothing was carried in. */
+function describePracticeSearch({
+  set,
+  cases,
+  repertoire,
+}: {
+  set?: string | undefined;
+  cases?: string | undefined;
+  repertoire?: string | undefined;
+}) {
+  const parts = [
+    set ? `set ${set}` : undefined,
+    cases ? `cases ${cases}` : undefined,
+    repertoire ? `repertoire ${repertoire}` : undefined,
+  ].filter((part) => part !== undefined);
+  return parts.length > 0 ? parts.join(",") : undefined;
+}
 
 const sampleTrainingId = "sample";
 const sampleTrainerId = "pll-recognition";

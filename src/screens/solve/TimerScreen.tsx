@@ -1,12 +1,53 @@
 import type { ReactNode } from "react";
 
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { useTiming } from "@/shell/app-context";
 
 import { InsightsHistory } from "./InsightsHistory";
 import { SessionMenu } from "./SessionMenu";
-import { formatTime, useStopwatch } from "./use-stopwatch";
+
+/** A plain stopwatch for the placeholder timer; nothing is saved. */
+function useStopwatch() {
+  const [running, setRunning] = useState(false);
+  const [elapsed, setElapsed] = useState(0);
+  const startedAt = useRef(0);
+
+  useEffect(() => {
+    if (!running) return undefined;
+    let frame = 0;
+    const tick = () => {
+      setElapsed(performance.now() - startedAt.current);
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [running]);
+
+  function start() {
+    startedAt.current = performance.now();
+    setElapsed(0);
+    setRunning(true);
+  }
+
+  function stop() {
+    setElapsed(performance.now() - startedAt.current);
+    setRunning(false);
+  }
+
+  return { running, elapsed, start, stop };
+}
+
+/** Seconds with hundredths, as timers show them: 12.34 or 1:02.34. */
+function formatTime(milliseconds: number) {
+  const hundredths = Math.floor(milliseconds / 10);
+  const minutes = Math.floor(hundredths / 6000);
+  const seconds = Math.floor((hundredths % 6000) / 100);
+  const rest = String(hundredths % 100).padStart(2, "0");
+  return minutes > 0
+    ? `${minutes}:${String(seconds).padStart(2, "0")}.${rest}`
+    : `${seconds}.${rest}`;
+}
 
 /** A fixed sample until scrambles are generated. */
 const sampleScramble = "R U2 F' L2 D B2 R' U' F2 L' D2 R2 U B2 F' D' L2 U2 R";
@@ -43,12 +84,12 @@ export function TimerScreen({ sessionId, children }: TimerScreenProps) {
   return (
     <>
       {timing ? null : (
-        <header className="turnwise-solve-header flex min-h-11 items-center justify-between gap-3 pt-4">
+        <header className="flex min-h-11 items-center justify-between gap-3 pt-4">
           <SessionMenu sessionId={sessionId} />
           <InsightsHistory sessionId={sessionId} />
         </header>
       )}
-      <section className="turnwise-timer flex min-h-[65dvh] flex-col items-center justify-center gap-8 text-center">
+      <section className="flex min-h-[65dvh] flex-col items-center justify-center gap-8 text-center">
         <p
           className={
             timing ? "invisible" : "max-w-sm font-mono text-lg leading-relaxed text-balance"

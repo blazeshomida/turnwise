@@ -6,8 +6,7 @@ import { barDestinations } from "@/components/navigation/destination";
 import { homeRedirect, router } from "@/router";
 import { lastUsedTimerRedirect } from "@/routes/solve";
 
-import { destinationForPath } from "./destinations";
-import { defaultPreferences, menuDestinations } from "./navigation-preferences";
+import { defaultPreferences, destinationForPath, menuDestinations } from "./destinations";
 
 async function render(path: string) {
   const instance = createRouter({
@@ -58,7 +57,7 @@ describe("Solve", () => {
   it("keeps the widgets closed until the button opens them", async () => {
     const { html } = await render("/solve/3x3-main");
     expect(html).toMatch(/<button(?=[^>]*aria-label="Widgets")(?=[^>]*aria-haspopup="menu")/);
-    expect(html).not.toContain("turnwise-widget-averages");
+    expect(html).not.toContain("ao100");
   });
 
   it.each(["/solve/3x3-main/history", "/solve/3x3-main/stats", "/solve/stats/3x3"])(

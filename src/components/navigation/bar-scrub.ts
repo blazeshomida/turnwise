@@ -26,7 +26,7 @@ interface Press {
   trackWidth: number;
 }
 
-export interface BarScrub {
+interface BarScrub {
   /** True from the moment a press turns into a scrub until the indicator lands. */
   active: boolean;
   /** The slot under the finger while scrubbing. */

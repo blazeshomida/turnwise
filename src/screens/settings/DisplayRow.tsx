@@ -23,7 +23,6 @@ export function DisplayRow() {
     <DropdownMenu>
       <Item
         render={<DropdownMenuTrigger />}
-        className="turnwise-row"
         aria-label={`Display: ${appearanceLabels[appearance]}`}
       >
         <ItemTitle>Display</ItemTitle>

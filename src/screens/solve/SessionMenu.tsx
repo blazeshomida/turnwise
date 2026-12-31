@@ -31,10 +31,7 @@ export function SessionMenu({ sessionId }: { sessionId: string }) {
         render={
           <Button
             variant="ghost"
-            className={cn(
-              "turnwise-session-button h-11 max-w-[60%] gap-1.5 rounded-full px-4 text-base",
-              glassClass,
-            )}
+            className={cn("h-11 max-w-[60%] gap-1.5 rounded-full px-4 text-base", glassClass)}
             aria-label={`Session: ${label}`}
           />
         }
@@ -47,7 +44,7 @@ export function SessionMenu({ sessionId }: { sessionId: string }) {
         side="bottom"
         align="start"
         sideOffset={6}
-        className="turnwise-session-menu w-60 border border-border"
+        className="w-60 border border-border"
       >
         <DropdownMenuGroup>
           <DropdownMenuLabel>Pinned</DropdownMenuLabel>

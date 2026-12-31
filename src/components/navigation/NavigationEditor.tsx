@@ -31,7 +31,7 @@ import { sectionLabelClass } from "./styles";
 
 /** The labels between sections of the one reorder list. */
 const listBreakClass = cn(
-  "mobile-lab-list-break flex list-none items-center gap-1 pt-4.5 pb-1",
+  "editor-list-break flex list-none items-center gap-1 pt-4.5 pb-1",
   sectionLabelClass,
 );
 
@@ -91,10 +91,7 @@ function CustomizeRow<Id extends string>({
       }
       size="xs"
       // Motion positions the rows; the dragged one keeps its card surface.
-      className={cn(
-        "mobile-lab-row bg-muted",
-        hidden && "mobile-lab-row-muted text-muted-foreground",
-      )}
+      className={cn("editor-row bg-muted", hidden && "text-muted-foreground")}
       data-customize-row={id}
       data-section={hidden ? "hidden" : "visible"}
       data-in-bar={inBar}
@@ -104,7 +101,7 @@ function CustomizeRow<Id extends string>({
         ref={(element) => register(`grip-${id}`, element)}
         variant="ghost"
         size="icon-lg"
-        className="mobile-lab-row-action mobile-lab-grip touch-target-44 -ml-2 cursor-grab touch-none text-muted-foreground"
+        className="touch-target-44 -ml-2 cursor-grab touch-none text-muted-foreground"
         // Dragging a row by its grip reorders it rather than swiping the sheet away.
         data-base-ui-swipe-ignore=""
         aria-label={`Reorder ${label}, ${place}. Use arrow keys.`}
@@ -125,7 +122,7 @@ function CustomizeRow<Id extends string>({
           ref={(element) => register(`show-${id}`, element)}
           variant="ghost"
           size="icon-lg"
-          className="mobile-lab-row-action touch-target-44 text-muted-foreground"
+          className="touch-target-44 text-muted-foreground"
           aria-label={`Show ${label}`}
           onClick={() => onToggleHidden(id)}
         >
@@ -137,7 +134,7 @@ function CustomizeRow<Id extends string>({
           ref={(element) => register(`hide-${id}`, element)}
           variant="ghost"
           size="icon-lg"
-          className="mobile-lab-row-action touch-target-44 text-muted-foreground"
+          className="touch-target-44 text-muted-foreground"
           aria-label={`Hide ${label}`}
           disabled={hideDisabled}
           onClick={() => onToggleHidden(id)}
@@ -181,7 +178,7 @@ function SectionInfo({
           <Button
             variant="ghost"
             size="icon-sm"
-            className="mobile-lab-section-info touch-target-44 text-muted-foreground hover:text-foreground data-popup-open:text-foreground"
+            className="touch-target-44 text-muted-foreground hover:text-foreground data-popup-open:text-foreground"
           />
         }
         aria-label={`About ${label}`}
@@ -195,7 +192,7 @@ function SectionInfo({
         align="start"
         sideOffset={6}
         // The hint keeps the menus' translucent glass over the solid popover, with one backdrop blur.
-        className="mobile-lab-hint-popup w-auto max-w-[min(18rem,var(--available-width))] border border-border bg-popover/70 text-popover-foreground backdrop-blur-2xl backdrop-saturate-150"
+        className="w-auto max-w-[min(18rem,var(--available-width))] border border-border bg-popover/70 text-popover-foreground backdrop-blur-2xl backdrop-saturate-150"
       >
         <PopoverDescription className="text-popover-foreground">
           {sectionHints[section]}
@@ -220,12 +217,8 @@ function MoreLabel({ container }: { container: Container }) {
  */
 function EmptySection({ section, title, hint }: { section: string; title: string; hint: string }) {
   return (
-    <motion.li
-      layout="position"
-      className="mobile-lab-empty-item list-none"
-      data-empty-section={section}
-    >
-      <Empty className="mobile-lab-empty-section min-h-12 gap-0.5 rounded-3xl border-[1.5px] border-foreground/18 p-4">
+    <motion.li layout="position" className="list-none" data-empty-section={section}>
+      <Empty className="min-h-12 gap-0.5 rounded-3xl border-[1.5px] border-foreground/18 p-4">
         <EmptyHeader className="gap-0.5">
           <EmptyTitle className="text-sm font-medium text-muted-foreground">{title}</EmptyTitle>
           <EmptyDescription className="text-sm/relaxed">{hint}</EmptyDescription>
@@ -355,15 +348,12 @@ export function NavigationEditor<Id extends string>({
   return (
     <MotionConfig reducedMotion="user">
       {floorBlocked || !hideAllowed ? (
-        <p className="mobile-lab-list-note mx-3 mt-2 text-sm" data-floor-blocked={floorBlocked}>
+        <p className="mx-3 mt-2 text-sm" data-floor-blocked={floorBlocked}>
           The tab bar always shows {barSize}, so keep at least {barSize} visible.
         </p>
       ) : null}
-      <div className="mobile-lab-section-heading mx-3 mt-4.5 mb-1 flex items-center gap-1">
-        <h2
-          className={cn("mobile-lab-section-label", sectionLabelClass, "px-0")}
-          id={pinnedLabelId}
-        >
+      <div className="mx-3 mt-4.5 mb-1 flex items-center gap-1">
+        <h2 className={cn(sectionLabelClass, "px-0")} id={pinnedLabelId}>
           Pinned
         </h2>
         <SectionInfo container={container} section="pinned" label="Pinned" />
@@ -373,9 +363,9 @@ export function NavigationEditor<Id extends string>({
         // Pinned and Other are one reorder list split into two cards: the rows carry the
         // card background and corners, and "Other" sits between them as a section label.
         className={cn(
-          "mobile-lab-group mobile-lab-split-group gap-0 bg-transparent p-0 [--separator-inset:12px]",
-          "[&>.mobile-lab-list-break+.mobile-lab-row]:rounded-t-3xl [&>.mobile-lab-row]:rounded-none [&>.mobile-lab-row:first-child]:rounded-t-3xl",
-          "[&>.mobile-lab-row:has(+.mobile-lab-list-break)]:rounded-b-3xl [&>.mobile-lab-row:last-child]:rounded-b-3xl",
+          "gap-0 bg-transparent p-0 [--separator-inset:12px]",
+          "[&>.editor-list-break+.editor-row]:rounded-t-3xl [&>.editor-row]:rounded-none [&>.editor-row:first-child]:rounded-t-3xl",
+          "[&>.editor-row:has(+.editor-list-break)]:rounded-b-3xl [&>.editor-row:last-child]:rounded-b-3xl",
         )}
         aria-labelledby={pinnedLabelId}
       >
@@ -423,7 +413,7 @@ export function NavigationEditor<Id extends string>({
         type="button"
         variant="destructive"
         size="lg"
-        className="mobile-lab-reset mt-4 w-full"
+        className="mt-4 w-full"
         onClick={() => {
           setDraft(null);
           setFloorBlocked(false);

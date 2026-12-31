@@ -8,9 +8,15 @@ import { ArrowUpDown, ChevronsUpDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 import { MorphMenuPopup } from "./MorphMenuPopup";
-import { menuItemClass, slotClass, slotIconClass, slotScrubScaleClass } from "./styles";
+import { slotClass, slotIconClass, slotScrubScaleClass } from "./styles";
 
 export type MenuSheet = "customize";
+
+/** A menu row with Luma's sizes and corners that nest inside a 22px menu with 6px padding. */
+const menuItemClass = cn(
+  "flex cursor-default items-center gap-2.5 rounded-[calc(var(--radius-3xl)-(--spacing(1.5)))] px-3 py-2 text-sm font-medium outline-hidden select-none",
+  "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+);
 
 interface MoreButtonProps {
   /** The current destination when it lives under More, not in the bar. */
@@ -60,15 +66,12 @@ export function MoreButton({
         // the chevron so the destination's icon stays centred.
         <span
           className={cn(
-            "mobile-lab-slot-current ml-3.5 inline-flex max-w-full items-center gap-0.5 overflow-hidden whitespace-nowrap",
+            "ml-3.5 inline-flex max-w-full items-center gap-0.5 overflow-hidden whitespace-nowrap",
             slotScrubScaleClass,
           )}
         >
           <CurrentIcon aria-hidden="true" strokeWidth={1.8} className="size-5.5 flex-none" />
-          <ChevronsUpDown
-            aria-hidden="true"
-            className="mobile-lab-slot-chevrons size-3 flex-none text-muted-foreground"
-          />
+          <ChevronsUpDown aria-hidden="true" className="size-3 flex-none text-muted-foreground" />
         </span>
       ) : (
         <ChevronsUpDown aria-hidden="true" strokeWidth={1.8} className={slotIconClass} />
@@ -135,7 +138,7 @@ export function OverflowMenu<D extends NavigationDestination>({
           align="center"
           sideOffset={({ anchor }) => -anchor.height}
           // The surface starts as the whole bar (Base UI's anchor size).
-          className="mobile-lab-more-positioner z-30 [--morph-h:var(--anchor-height,60px)] [--morph-w:var(--anchor-width,298px)]"
+          className="z-30 [--morph-h:var(--anchor-height,60px)] [--morph-w:var(--anchor-width,298px)]"
         >
           <MorphMenuPopup
             id={menuId}
@@ -144,18 +147,16 @@ export function OverflowMenu<D extends NavigationDestination>({
             corner="bottom-center"
             radius={32}
             // The bar's own shadow, so the open menu reads as the bar grown taller.
-            className="mobile-lab-expanded shadow-[0_8px_24px_rgb(0_0_0/12%)]"
+            className="shadow-[0_8px_24px_rgb(0_0_0/12%)]"
             // As wide as the bar; the list scrolls past the space kept above the menu.
             contentClassName="flex max-h-[calc(100dvh-100px)] w-(--anchor-width) flex-col p-2.5"
             aria-label="All destinations"
             finalFocus={more}
             onFocus={focusCurrent}
           >
-            <Menu.Group className="mobile-lab-expanded-header flex flex-none items-center justify-between border-b border-border pb-2">
+            <Menu.Group className="flex flex-none items-center justify-between border-b border-border pb-2">
               {/* The lab's header opened a workspace switcher; a todo app has one space, so it names the app. */}
-              <Menu.GroupLabel className="mobile-lab-app-name px-3 font-medium">
-                {appName}
-              </Menu.GroupLabel>
+              <Menu.GroupLabel className="px-3 font-medium">{appName}</Menu.GroupLabel>
               {onOpenSheet && (
                 <Menu.Item
                   nativeButton
@@ -164,7 +165,7 @@ export function OverflowMenu<D extends NavigationDestination>({
                       type="button"
                       variant="ghost"
                       size="icon-lg"
-                      className="mobile-lab-expanded-icon touch-target-44 focus-outline-inset focus-visible:border-transparent focus-visible:ring-0"
+                      className="touch-target-44 focus-outline-inset focus-visible:border-transparent focus-visible:ring-0"
                     />
                   }
                   aria-haspopup="dialog"
@@ -176,7 +177,7 @@ export function OverflowMenu<D extends NavigationDestination>({
               )}
             </Menu.Group>
             <div
-              className="mobile-lab-expanded-list min-h-0 flex-1 overflow-y-auto overscroll-contain pt-1"
+              className="min-h-0 flex-1 overflow-y-auto overscroll-contain pt-1"
               data-morph-rows=""
             >
               {destinations.map((destination) => {
@@ -189,7 +190,7 @@ export function OverflowMenu<D extends NavigationDestination>({
                     render={renderLink(destination, {
                       className: cn(
                         menuItemClass,
-                        "mobile-lab-menu-link focus-outline-inset",
+                        "focus-outline-inset",
                         "cursor-pointer hover:bg-foreground/10 aria-[current=page]:bg-foreground/10",
                       ),
                       "data-menu-destination": id,

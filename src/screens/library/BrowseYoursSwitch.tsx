@@ -10,10 +10,7 @@ const segmentClass = cn(
 /** Library's Browse / Yours switch: repertoires live inside Library. */
 export function BrowseYoursSwitch() {
   return (
-    <nav
-      aria-label="Library views"
-      className="turnwise-library-switch mt-4 flex gap-1 rounded-full bg-muted p-1"
-    >
+    <nav aria-label="Library views" className="mt-4 flex gap-1 rounded-full bg-muted p-1">
       <Link to="/library" activeOptions={{ exact: true }} className={segmentClass}>
         Browse
       </Link>

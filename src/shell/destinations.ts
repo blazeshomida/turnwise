@@ -2,6 +2,9 @@ import type { LucideIcon } from "lucide-react";
 
 import { LibraryBig, Settings, Target, Timer, Wrench } from "lucide-react";
 
+import { destinationById } from "@/components/navigation/destination";
+import type { NavigationPreferences as Preferences } from "@/components/navigation/navigation-preferences";
+
 interface Destination {
   id: string;
   label: string;
@@ -20,11 +23,22 @@ export const destinations = [
   { id: "settings", label: "Settings", to: "/settings", icon: Settings },
 ] as const satisfies readonly Destination[];
 
-export type AppDestination = (typeof destinations)[number];
-export type DestinationId = AppDestination["id"];
+export type DestinationId = (typeof destinations)[number]["id"];
 
 /** Every screen belongs to the area named by its path's first segment. */
 export function destinationForPath(pathname: string) {
   const area = pathname.split("/").find((segment) => segment !== "");
   return destinations.find((destination) => destination.id === area);
+}
+
+export type NavigationPreferences = Preferences<DestinationId>;
+
+export const defaultPreferences: NavigationPreferences = {
+  visible: destinations.map(({ id }) => id),
+  hidden: [],
+};
+
+/** More lists every visible destination in order; hidden ones are left out. */
+export function menuDestinations({ visible }: NavigationPreferences) {
+  return visible.map((id) => destinationById(destinations, id));
 }

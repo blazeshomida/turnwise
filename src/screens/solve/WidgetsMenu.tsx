@@ -37,7 +37,7 @@ export function WidgetsMenu({ open, onOpenChange }: WidgetsMenuProps) {
         render={
           <Button
             className={cn(
-              "turnwise-widgets-button mobile-lab-glass size-15 rounded-full text-foreground [&_svg:not([class*='size-'])]:size-5.5",
+              "size-15 rounded-full text-foreground [&_svg:not([class*='size-'])]:size-5.5",
               glassClass,
               "focus-outline-inset focus-visible:border-transparent focus-visible:ring-0",
               "transition-opacity duration-160 ease-[ease] hover:bg-popover/70 motion-reduce:duration-0 dark:hover:bg-popover/70",
@@ -55,14 +55,13 @@ export function WidgetsMenu({ open, onOpenChange }: WidgetsMenuProps) {
           side="top"
           align="end"
           sideOffset={({ anchor }) => -anchor.height}
-          className="turnwise-widgets-positioner z-30 [--morph-h:60px] [--morph-w:60px]"
+          className="z-30 [--morph-h:60px] [--morph-w:60px]"
         >
           <MorphMenuPopup
             open={open}
             source={triggerRef}
             corner="bottom-end"
             radius={24}
-            className="turnwise-widgets"
             contentClassName="w-[18.5rem]"
             aria-label="Widgets"
           >

@@ -16,7 +16,7 @@ export function Screen({ title, back, actions, children }: ScreenProps) {
   return (
     <>
       <Header title={title} leading={back} trailing={actions} />
-      <section className="turnwise-screen pt-1 pb-7">{children}</section>
+      <section className="pt-1 pb-7">{children}</section>
     </>
   );
 }

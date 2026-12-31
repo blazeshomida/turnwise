@@ -3,14 +3,14 @@ import type { ComponentProps, ReactElement } from "react";
 
 import { barSize } from "./navigation-preferences";
 
-/** IDs must be unique; "more" and "hidden-marker" are reserved navigation markers. */
+/** IDs must be unique; "more" and"hidden-marker" are reserved navigation markers. */
 export interface NavigationDestination<Id extends string = string> {
   id: Id;
   label: string;
   icon: LucideIcon;
 }
 
-export interface NavigationLinkProps extends Pick<
+interface NavigationLinkProps extends Pick<
   ComponentProps<"a">,
   "className" | "children" | "onClick"
 > {

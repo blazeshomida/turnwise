@@ -13,13 +13,8 @@ export function Header({
   trailing?: ReactNode;
 }) {
   return (
-    <header className="mobile-lab-header pt-4">
-      <div
-        className={cn(
-          "mobile-lab-toolbar flex min-h-11 items-center gap-3",
-          leading ? "mobile-lab-toolbar-nested" : "justify-between",
-        )}
-      >
+    <header className="pt-4">
+      <div className={cn("flex min-h-11 items-center gap-3", !leading && "justify-between")}>
         {leading}
         <h1
           className={

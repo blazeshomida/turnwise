@@ -9,9 +9,24 @@ import {
   TrainersScreen,
   TrainingHistoryScreen,
 } from "@/screens/train/pages";
-import { validatePracticeSearch } from "@/screens/train/practice-search";
 
 import { rootRoute } from "./root";
+
+function optionalText(value: unknown) {
+  return typeof value === "string" && value !== "" ? value : undefined;
+}
+
+/**
+ * What a cross-link carries into Practice setup (?set, ?cases, ?repertoire),
+ * so the same link reproduces the setup.
+ */
+function validatePracticeSearch(search: Record<string, unknown>) {
+  return {
+    set: optionalText(search["set"]),
+    cases: optionalText(search["cases"]),
+    repertoire: optionalText(search["repertoire"]),
+  };
+}
 
 const trainRoute = createRoute({ getParentRoute: () => rootRoute, path: "train" });
 

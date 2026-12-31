@@ -1,12 +1,8 @@
 import { cn } from "cn";
 
-import { buttonVariants } from "@/components/ui/button";
-
 /*
- * Shared class names for the experiment, all Tailwind: shadcn's parts at
- * Luma's sizes and the chrome's own surfaces. The mobile-lab-* names carry no
- * styles; they stay on each element as hooks for the tests and the browser
- * harness.
+ * Tailwind class names that several navigation parts share. A class that only
+ * one component uses lives in that component.
  */
 
 /**
@@ -17,16 +13,6 @@ import { buttonVariants } from "@/components/ui/button";
 export const glassClass =
   "border border-border bg-popover/70 backdrop-blur-2xl backdrop-saturate-150 shadow-[0_8px_24px_rgb(0_0_0/12%)]";
 
-/** A menu row with Luma's sizes and corners that nest inside a 22px menu with 6px padding. */
-export const menuItemClass = cn(
-  "flex cursor-default items-center gap-2.5 rounded-[calc(var(--radius-3xl)-(--spacing(1.5)))] px-3 py-2 text-sm font-medium outline-hidden select-none",
-  "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
-);
-
-/** The menu surfaces the experiment draws itself: Luma's menu padding and the translucent highlight. */
-export const menuContentClass =
-  "p-1.5 **:data-[slot$=-item]:focus:bg-foreground/10 **:data-[slot$=-item]:data-highlighted:bg-foreground/10 **:data-[slot$=-separator]:bg-foreground/5";
-
 export const sectionLabelClass = "px-3 text-sm text-muted-foreground";
 
 /**
@@ -35,7 +21,7 @@ export const sectionLabelClass = "px-3 text-sm text-muted-foreground";
  * Button's sizing, fills and ring for More, which shares these classes.
  */
 export const slotClass = cn(
-  "mobile-lab-slot group/slot relative isolate flex h-full min-w-0 flex-col items-center justify-center gap-1 rounded-full border-0 bg-transparent px-0.5",
+  "group/slot relative isolate flex h-full min-w-0 flex-col items-center justify-center gap-1 rounded-full border-0 bg-transparent px-0.5",
   "text-[10px] leading-[1.2] font-[550] text-foreground no-underline transition-colors duration-160 ease-[ease] motion-reduce:duration-0",
   "hover:bg-transparent aria-expanded:bg-transparent dark:hover:bg-transparent",
   "focus-visible:border-0 focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid",
@@ -45,9 +31,3 @@ export const slotClass = cn(
 export const slotScrubScaleClass =
   "[transition:scale_260ms_var(--ease-corner-spring)] in-data-[scrubbing=true]:group-data-[scrub-over=true]/slot:scale-112";
 export const slotIconClass = cn("size-5.5 flex-none", slotScrubScaleClass);
-
-export const headerBackClass = cn(
-  buttonVariants({ variant: "ghost", size: "icon-lg" }),
-  "mobile-lab-back mobile-lab-glass touch-target-44 focus-outline-inset focus-visible:border-transparent focus-visible:ring-0",
-  glassClass,
-);

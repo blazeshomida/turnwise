@@ -18,7 +18,7 @@ import { spring } from "motion/react";
  */
 
 /** A slightly bouncy spring: the surface rises about 6% past its height and settles in about half a second. */
-export const growSpring = { type: "spring", stiffness: 340, damping: 24, mass: 1 } as const;
+const growSpring = { type: "spring", stiffness: 340, damping: 24, mass: 1 } as const;
 /** Closing settles without bouncing. */
 export const settleSpring = { type: "spring", stiffness: 380, damping: 34, mass: 1 } as const;
 
@@ -26,7 +26,7 @@ export const settleSpring = { type: "spring", stiffness: 380, damping: 34, mass:
 export const pinchShare = 0.66;
 export const pinchHoldShare = 0.7;
 /** The height spring starts once the pinch is under way. */
-export const growDelay = 0.12;
+const growDelay = 0.12;
 
 /** Width: pinch in, hold narrow while the height starts, then open out. */
 export const pinchTransition: ValueTransition = {
@@ -41,7 +41,7 @@ export const riseTransition: ValueTransition = { ...growSpring, delay: growDelay
  * They are smaller than More, so they get the same stiffness with less damping:
  * about 13% past their open size instead of 7%.
  */
-export const cornerSpring = { ...growSpring, damping: 20 } as const;
+const cornerSpring = { ...growSpring, damping: 20 } as const;
 export const cornerGrowTransition: ValueTransition = { ...cornerSpring };
 
 /** Closing More: the width narrows a little and opens back to the bar's (with settleSpring for the rest). */
@@ -136,7 +136,7 @@ function linearEasing(options: typeof growSpring | typeof cornerSpring, duration
       ? 1
       : Math.round(generator.next((durationMs * i) / (points - 1)).value * 1000) / 1000,
   );
-  return `linear(${values.join(", ")})`;
+  return `linear(${values.join(",")})`;
 }
 
 /** cornerSpring over 750ms: about 13% past its target before it settles. */

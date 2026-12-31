@@ -1,18 +1,44 @@
 import type { Appearance } from "./app-context";
 
 import { Link, Outlet, useLocation, useMatches, useRouter } from "@tanstack/react-router";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
 import { Layout } from "@/components/navigation/Layout";
 import { TabBar } from "@/components/navigation/TabBar";
 import { WidgetsMenu } from "@/screens/solve/WidgetsMenu";
 
 import { AppContext } from "./app-context";
-import { useDocumentAppearance, usePrefersDark } from "./appearance";
 import { CustomizeSheet } from "./CustomizeNavigation";
-import { destinationForPath } from "./destinations";
-import { defaultPreferences, menuDestinations } from "./navigation-preferences";
-import "./static-data";
+import { defaultPreferences, destinationForPath, menuDestinations } from "./destinations";
+
+const darkQuery = "(prefers-color-scheme: dark)";
+
+/** shadcn's neutral background in each theme, for the browser and Home Screen chrome (index.html). */
+const themeColors = { light: "#ffffff", dark: "#0a0a0a" } as const;
+
+function subscribeToColorScheme(onChange: () => void) {
+  const query = window.matchMedia(darkQuery);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
+
+function usePrefersDark() {
+  return useSyncExternalStore(
+    subscribeToColorScheme,
+    () => window.matchMedia(darkQuery).matches,
+    () => false,
+  );
+}
+
+/** The page behind the app and the theme-color tags follow the chosen appearance. */
+function useDocumentAppearance(dark: boolean) {
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", dark);
+    for (const meta of document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')) {
+      meta.content = dark ? themeColors.dark : themeColors.light;
+    }
+  }, [dark]);
+}
 
 /** The app frame: the template's floating tab bar with More, and the screen's round action. */
 export function AppShell() {

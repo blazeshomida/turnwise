@@ -6,7 +6,6 @@ import {
   PuzzleScreen,
   SetScreen,
 } from "@/screens/library/browse";
-import { validateCaseSearch } from "@/screens/library/case-search";
 import {
   CaseScreen,
   NewRepertoireScreen,
@@ -15,6 +14,15 @@ import {
 } from "@/screens/library/pages";
 
 import { rootRoute } from "./root";
+
+function optionalText(value: unknown) {
+  return typeof value === "string" && value !== "" ? value : undefined;
+}
+
+/** A case stands alone; ?set= or ?repertoire= says where it was opened from. */
+function validateCaseSearch(search: Record<string, unknown>) {
+  return { set: optionalText(search["set"]), repertoire: optionalText(search["repertoire"]) };
+}
 
 const libraryRoute = createRoute({ getParentRoute: () => rootRoute, path: "library" });
 

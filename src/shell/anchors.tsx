@@ -3,8 +3,15 @@ import type { ComponentProps } from "react";
 import { cn } from "cn";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
-import { headerBackClass } from "@/components/navigation/styles";
+import { glassClass } from "@/components/navigation/styles";
+import { buttonVariants } from "@/components/ui/button";
 import { Item, ItemContent, ItemDescription, ItemTitle } from "@/components/ui/item";
+
+const headerBackClass = cn(
+  buttonVariants({ variant: "ghost", size: "icon-lg" }),
+  "touch-target-44 focus-outline-inset focus-visible:border-transparent focus-visible:ring-0",
+  glassClass,
+);
 
 /** The pushed-page header's glass back button, as a plain anchor. */
 export function BackAnchor({
@@ -26,7 +33,7 @@ export function RowAnchor({
   ...props
 }: ComponentProps<"a"> & { description?: string | undefined }) {
   return (
-    <Item render={<a {...props} />} className="turnwise-row">
+    <Item render={<a {...props} />}>
       <ItemContent>
         <ItemTitle>{children}</ItemTitle>
         {description ? <ItemDescription>{description}</ItemDescription> : null}

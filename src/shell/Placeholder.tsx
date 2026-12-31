@@ -17,7 +17,7 @@ interface PlaceholderProps {
 /** A screen that isn't built yet: its purpose, its planned actions and where it leads. */
 export function Placeholder({ purpose, actions, children }: PlaceholderProps) {
   return (
-    <div className="turnwise-placeholder">
+    <div>
       <p className="mt-4 inline-flex rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
         Placeholder
       </p>
@@ -31,9 +31,7 @@ export function Placeholder({ purpose, actions, children }: PlaceholderProps) {
       {children ? (
         <>
           <h2 className={cn("mt-6 mb-2.5", sectionLabelClass)}>Go to</h2>
-          <ItemGroup render={<div />} className="turnwise-links">
-            {children}
-          </ItemGroup>
+          <ItemGroup render={<div />}>{children}</ItemGroup>
         </>
       ) : null}
     </div>

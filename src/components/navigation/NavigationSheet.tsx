@@ -56,7 +56,7 @@ export function NavigationSheet({
       {trigger && <Drawer.Trigger render={trigger} />}
       <Drawer.Portal container={container}>
         <Drawer.Backdrop className={backdropClass} data-mobile-backdrop={variant} />
-        <Drawer.Viewport className="mobile-lab-sheet-viewport pointer-events-none fixed inset-0 z-41 flex items-end justify-center overflow-clip">
+        <Drawer.Viewport className="pointer-events-none fixed inset-0 z-41 flex items-end justify-center overflow-clip">
           <Drawer.Popup
             ref={popupRef}
             initialFocus={popupRef}
@@ -67,31 +67,23 @@ export function NavigationSheet({
           >
             {/* The grabber shows the sheet can be dragged; drag down anywhere on the sheet to dismiss it. */}
             <span
-              className="mobile-lab-sheet-grabber absolute top-1.5 left-1/2 h-[5px] w-9 -translate-x-1/2 rounded-full bg-foreground/22 in-data-[mobile-sheet=full]:top-[calc(max(16px,env(safe-area-inset-top,0px))_-_11px)]"
+              className="absolute top-1.5 left-1/2 h-[5px] w-9 -translate-x-1/2 rounded-full bg-foreground/22 in-data-[mobile-sheet=full]:top-[calc(max(16px,env(safe-area-inset-top,0px))_-_11px)]"
               aria-hidden="true"
               data-mobile-grabber=""
             />
             {/* A compact centred header; its divider spans the sheet edge to edge. */}
-            <header className="mobile-lab-sheet-header ms-[calc(-1_*_var(--sheet-pad-left))] me-[calc(-1_*_var(--sheet-pad-right))] grid flex-none grid-cols-[44px_1fr_44px] items-center gap-2 border-b border-border pr-(--sheet-pad-right) pb-4 pl-(--sheet-pad-left) text-center">
+            <header className="ms-[calc(-1_*_var(--sheet-pad-left))] me-[calc(-1_*_var(--sheet-pad-right))] grid flex-none grid-cols-[44px_1fr_44px] items-center gap-2 border-b border-border pr-(--sheet-pad-right) pb-4 pl-(--sheet-pad-left) text-center">
               <Drawer.Close
-                render={
-                  <Button
-                    variant="secondary"
-                    size="icon-lg"
-                    className="mobile-lab-icon-button touch-target-44"
-                  />
-                }
+                render={<Button variant="secondary" size="icon-lg" className="touch-target-44" />}
                 aria-label="Close sheet"
               >
                 <X aria-hidden="true" />
               </Drawer.Close>
-              <Drawer.Title className="mobile-lab-sheet-title text-base font-semibold">
-                {title}
-              </Drawer.Title>
+              <Drawer.Title className="text-base font-semibold">{title}</Drawer.Title>
               <span aria-hidden="true" />
               <Drawer.Description className="sr-only">{description}</Drawer.Description>
             </header>
-            <Drawer.Content className="mobile-lab-sheet-content -mx-1 min-h-0 overflow-y-auto overscroll-contain px-1 pt-4 pb-1">
+            <Drawer.Content className="-mx-1 min-h-0 overflow-y-auto overscroll-contain px-1 pt-4 pb-1">
               {children}
             </Drawer.Content>
           </Drawer.Popup>
@@ -106,7 +98,7 @@ export function NavigationSheet({
  * runs at about 85% of the matching sheet's duration (the saved V2.5 fixture).
  */
 const backdropClass = cn(
-  "mobile-lab-sheet-backdrop fixed inset-0 z-40 bg-black/48 opacity-[calc(1_-_var(--drawer-swipe-progress,0))]",
+  "fixed inset-0 z-40 bg-black/48 opacity-[calc(1_-_var(--drawer-swipe-progress,0))]",
   "transition-opacity duration-255 ease-out data-swiping:duration-0 data-[mobile-backdrop=full]:duration-323",
   "data-ending-style:opacity-0 data-ending-style:duration-187 data-ending-style:ease-in data-starting-style:opacity-0",
   "data-[mobile-backdrop=full]:data-ending-style:duration-238 motion-reduce:duration-0!",
@@ -124,7 +116,7 @@ const sheetOffset =
  * screen's bottom edge.
  */
 const sheetClass = cn(
-  "mobile-lab-sheet pointer-events-auto relative flex max-h-dvh w-[min(100%,36rem)] touch-none flex-col rounded-t-[28px] bg-popover text-foreground outline-none",
+  "pointer-events-auto relative flex max-h-dvh w-[min(100%,36rem)] touch-none flex-col rounded-t-[28px] bg-popover text-foreground outline-none",
   "[--sheet-pad-left:max(16px,env(safe-area-inset-left,0px))] [--sheet-pad-right:max(16px,env(safe-area-inset-right,0px))]",
   "pr-(--sheet-pad-right) pb-[max(24px,env(safe-area-inset-bottom,0px))] pl-(--sheet-pad-left)",
   "data-snap-points:pb-[max(max(24px,env(safe-area-inset-bottom,0px)),calc(var(--drawer-snap-point-offset,0px)_+_var(--drawer-swipe-movement-y,0px)))]",

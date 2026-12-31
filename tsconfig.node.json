@@ -5,6 +5,6 @@
     "types": ["node"],
     "module": "nodenext"
   },
-  "include": ["vite.config.ts", "tooling/**/*.ts", "src/app-path.ts"],
+  "include": ["vite.config.ts", "src/app-path.ts"],
   "extends": "./tsconfig.base.json"
 }

@@ -18,7 +18,7 @@ import { glassClass, slotClass, slotIconClass } from "./styles";
 
 /** The selection pill behind a slot's icon: the translucent menu's highlight. */
 const indicatorClass =
-  "mobile-lab-indicator pointer-events-none absolute -z-1 rounded-[inherit] bg-foreground/10 shadow-[0_1px_3px_rgb(0_0_0/8%)]";
+  "pointer-events-none absolute -z-1 rounded-[inherit] bg-foreground/10 shadow-[0_1px_3px_rgb(0_0_0/8%)]";
 
 interface ActionControl {
   open: boolean;
@@ -130,12 +130,12 @@ export function TabBar<D extends NavigationDestination>({
       <div
         ref={anchorRef}
         // Three tabs plus More at 72px each, shrinking to fit narrow screens.
-        className="mobile-lab-bar-anchor relative h-15 w-[298px] min-w-0 flex-[0_1_auto]"
+        className="relative h-15 w-[298px] min-w-0 flex-[0_1_auto]"
       >
         <motion.div
           // While Create's menu is open the bar can't be pressed; while More's is, the
           // open menu stands in for it, so the faded bar leaves the tab order.
-          className="mobile-lab-bar-frame absolute inset-0 origin-bottom group-data-[create-open=true]/chrome:pointer-events-none"
+          className="absolute inset-0 origin-bottom group-data-[create-open=true]/chrome:pointer-events-none"
           inert={menuOpen}
           initial={false}
           // A menu takes the chrome's place: the bar shrinks, blurs and fades while it grows.
@@ -147,7 +147,7 @@ export function TabBar<D extends NavigationDestination>({
           <div
             // The glass sits on the frame's bottom edge, centred.
             className={cn(
-              "mobile-lab-bar mobile-lab-glass absolute inset-x-0 bottom-0 isolate mx-auto h-15 w-full overflow-hidden rounded-[30px]",
+              "absolute inset-x-0 bottom-0 isolate mx-auto h-15 w-full overflow-hidden rounded-[30px]",
               glassClass,
             )}
           >
@@ -156,7 +156,7 @@ export function TabBar<D extends NavigationDestination>({
                 ref={trackRef}
                 aria-label="Mobile destinations"
                 // Vertical swipes still scroll the page; sideways ones scrub across the tabs (bar-scrub.ts).
-                className="mobile-lab-track absolute inset-x-1 bottom-1 isolate grid h-12.5 touch-pan-y grid-cols-4 select-none"
+                className="absolute inset-x-1 bottom-1 isolate grid h-12.5 touch-pan-y grid-cols-4 select-none"
                 data-scrubbing={scrub.active}
                 {...scrub.handlers}
               >
@@ -194,7 +194,7 @@ export function TabBar<D extends NavigationDestination>({
                   <motion.span
                     aria-hidden="true"
                     // Its pill radius is set inline, because the track it sits in has none.
-                    className={cn(indicatorClass, "mobile-lab-scrub-indicator inset-y-0 left-0")}
+                    className={cn(indicatorClass, "inset-y-0 left-0")}
                     data-mobile-scrub-indicator=""
                     style={{ x: scrub.left, width: scrub.width, borderRadius: 999 }}
                   />
