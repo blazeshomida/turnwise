@@ -23,13 +23,15 @@ const renderLink: RenderNavigationLink<ChromeDestination> = (item, props) => (
 /** Names the chrome for page transitions only while one runs (see index.css). */
 const transitionNameClass = "[:root:active-view-transition_&]:[view-transition-name:tab-bar]";
 
-export type ScreenAction = "widgets" | "library-search" | "none" | undefined;
+export type ScreenAction = "widgets" | undefined;
 
-/** The screen's main action, the round button beside the tab bar. */
+/**
+ * The round button beside the tab bar is always there, so the bar never moves
+ * between screens: Widgets on the Solve timer, and the catalog search
+ * everywhere else.
+ */
 function ScreenActionButton({ action }: { action: ScreenAction }): ReactNode {
-  if (action === "widgets") return <WidgetsSheet />;
-  if (action === "library-search") return <LibrarySearchLink />;
-  return null;
+  return action === "widgets" ? <WidgetsSheet /> : <LibrarySearchLink />;
 }
 
 interface AppChromeProps {

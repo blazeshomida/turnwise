@@ -11,11 +11,17 @@ import { useLayoutEffect } from "react";
  */
 const depthClass = "data-active:[--sheet-depth:calc(1_-_0.4*var(--drawer-swipe-progress,0))]";
 
-/** The app scales down and moves down a little behind an open sheet, as on iOS. */
+/**
+ * The app scales down, moves down a little and blurs slightly behind an open
+ * sheet, as on iOS. Each layer clips itself, and clip-path applies after the
+ * filter, so the blur stays inside its edges rather than glowing into the
+ * black around the card.
+ */
 const recedeClass = cn(
   depthClass,
-  "transition-[transform,clip-path] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+  "transition-[transform,clip-path,filter] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
   "data-active:[transform:translateY(calc(10px*var(--sheet-depth)))_scale(calc(1_-_0.07*var(--sheet-depth)))]",
+  "data-active:[filter:blur(calc(2px*var(--sheet-depth)))]",
 );
 
 /**
@@ -70,7 +76,11 @@ export function PageIndent({
 export function ChromeIndent({ children }: { children: ReactNode }) {
   return (
     <Drawer.Indent
-      className={cn("pointer-events-none fixed inset-0 z-20 *:pointer-events-auto", recedeClass)}
+      className={cn(
+        "pointer-events-none fixed inset-0 z-20 *:pointer-events-auto",
+        recedeClass,
+        "data-active:[clip-path:inset(0)]",
+      )}
     >
       {children}
     </Drawer.Indent>

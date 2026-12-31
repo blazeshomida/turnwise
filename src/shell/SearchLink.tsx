@@ -22,7 +22,7 @@ function RoundSearchAnchor({ className, ...props }: ComponentProps<"a">) {
 
 const RoundSearchLink = createLink(RoundSearchAnchor);
 
-/** Library's round button: opens the catalog search. */
+/** The round button on every screen but the timer: opens the catalog search. */
 export function LibrarySearchLink() {
   return <RoundSearchLink to="/library/search" />;
 }

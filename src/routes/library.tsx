@@ -28,13 +28,11 @@ function validateCaseSearch(search: Record<string, unknown>) {
 const libraryRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "library",
-  staticData: { screenAction: "library-search" },
 });
 
 const searchRoute = createRoute({
   getParentRoute: () => libraryRoute,
   path: "search",
-  staticData: { screenAction: "none" },
   component: CatalogSearchScreen,
 });
 

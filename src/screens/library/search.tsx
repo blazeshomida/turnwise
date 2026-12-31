@@ -6,7 +6,7 @@ import { SearchField } from "@/shell/SearchField";
 const scopes = ["All", "Cases", "Algorithms", "Sets", "Repertoires"] as const;
 
 /**
- * /library/search: Library's round Search button opens a search of the catalog (cases, algorithms, sets and
+ * /library/search: the round Search button, on every screen but the timer, opens a search of the catalog (cases, algorithms, sets and
  * repertoires). Solves are searched inside a session's History instead.
  */
 export function CatalogSearchScreen() {

@@ -58,10 +58,9 @@ declare module "@tanstack/react-router" {
     /** A sheet route: it slides up on its own, so no page transition runs. */
     sheet?: boolean;
     /**
-     * The round button beside the tab bar, the screen's main action: Widgets on
-     * the Solve timer and Search on Library, or none to clear a parent's button,
-     * as on Library's search page itself.
+     * The round button beside the tab bar: Widgets on the Solve timer. Every
+     * other screen shows the catalog search there, so the bar never moves.
      */
-    screenAction?: "widgets" | "library-search" | "none";
+    screenAction?: "widgets";
   }
 }

@@ -35,9 +35,18 @@ describe("the tab bar", () => {
     expect(selectedSlots(html)).toEqual(['data-mobile-slot="library" data-selected="true"']);
   });
 
-  it("gives Library a round Search button for the catalog", async () => {
-    const { html } = await render("/library");
+  it.each([
+    "/train",
+    "/library",
+    "/library/search",
+    "/library/sets/oll",
+    "/tools",
+    "/settings",
+    "/solve/3x3-main/history",
+  ])("keeps the round catalog Search button on %s, so the bar never moves", async (path) => {
+    const { html } = await render(path);
     expect(html).toMatch(/<a[^>]*href="\/library\/search"[^>]*aria-label="Search"/);
+    expect(html).not.toContain('aria-label="Widgets"');
   });
 
   it("picks the area from the path's first segment", () => {
