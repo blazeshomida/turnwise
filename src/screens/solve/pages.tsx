@@ -8,7 +8,6 @@ import { useReturnClick } from "@/shell/use-return";
 import { sessionLabel } from "./sessions";
 
 const sessionApi = getRouteApi("/solve/$sessionId");
-const eventStatsApi = getRouteApi("/solve/stats/$eventId");
 
 /** /solve/$sessionId/history: the session's solves, newest first. */
 export function HistoryScreen() {
@@ -97,24 +96,7 @@ export function SessionStatsScreen() {
       back={<BackLink to="/solve/$sessionId" params={{ sessionId }} label="Timer" />}
     >
       <Placeholder
-        purpose="Bests, averages, distribution and trend, with a window picker: lifetime, calendar period, rolling period or last N."
-        actions={["Change the window", "Switch to the whole event", "Choose pinned stats"]}
-      >
-        <RowLink to="/solve/stats/$eventId" params={{ eventId: "3x3" }}>
-          All 3x3 sessions
-        </RowLink>
-      </Placeholder>
-    </Screen>
-  );
-}
-
-/** /solve/stats/$eventId: Insights across every session of one event. */
-export function EventStatsScreen() {
-  const { eventId } = eventStatsApi.useParams();
-  return (
-    <Screen title={`${eventId} insights`} back={<BackLink to="/solve" label="Timer" />}>
-      <Placeholder
-        purpose={`The same stats as a session's Insights, across every ${eventId} session.`}
+        purpose={`Bests, averages, distribution and trend for ${sessionLabel(sessionId)} only, with a window picker: the whole session, calendar period, rolling period or last N.`}
         actions={["Change the window", "Choose pinned stats"]}
       />
     </Screen>

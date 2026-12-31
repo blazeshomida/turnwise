@@ -88,7 +88,7 @@ describe("Solve", () => {
     expect(html).not.toContain('aria-label="Search"');
   });
 
-  it.each(["/solve/3x3-main/history", "/solve/3x3-main/stats", "/solve/stats/3x3"])(
+  it.each(["/solve/3x3-main/history", "/solve/3x3-main/stats"])(
     "shows %s as a pushed page without the Widgets button",
     async (path) => {
       const { html } = await render(path);

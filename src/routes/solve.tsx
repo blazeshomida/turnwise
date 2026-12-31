@@ -1,7 +1,6 @@
 import { createRoute, Outlet, redirect } from "@tanstack/react-router";
 
 import {
-  EventStatsScreen,
   HistoryScreen,
   HistorySearchScreen,
   SessionStatsScreen,
@@ -37,12 +36,6 @@ const sessionsRoute = createRoute({
   path: "sessions",
   staticData: { screenAction: "widgets" },
   component: SessionsOverTimer,
-});
-
-const eventStatsRoute = createRoute({
-  getParentRoute: () => solveRoute,
-  path: "stats/$eventId",
-  component: EventStatsScreen,
 });
 
 const sessionRoute = createRoute({
@@ -97,7 +90,6 @@ const sessionStatsRoute = createRoute({
 export const solveTree = solveRoute.addChildren([
   solveIndexRoute,
   sessionsRoute,
-  eventStatsRoute,
   sessionRoute.addChildren([
     timerRoute.addChildren([timerIndexRoute, sessionSettingsRoute]),
     historyRoute.addChildren([historyIndexRoute, historySearchRoute]),
