@@ -17,6 +17,10 @@ pnpm dev
 
 Run `pnpm run ready` for formatting, linting, type checking, tests and a production build.
 
+## Hosting
+
+The app is a static SPA and runs on any static host. `vercel.json` sets up Vercel: it installs with the lockfile, runs `pnpm build`, publishes `dist`, and sends unknown paths to `index.html` so deep links such as `/library/sets/oll` load on refresh. Pull requests get a preview deployment, and `main` deploys to production.
+
 ## Routes
 
 | Area     | Routes                                                                                                                                                                 |
