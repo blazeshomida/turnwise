@@ -20,7 +20,7 @@ function getRuntimePlugins(mode: string) {
   return [tanstackStart(), nitro()] satisfies PluginOption[];
 }
 
-export function getPlugins(mode: string) {
+export function getPlugins(mode: string): PluginOption[] {
   return [
     ...getRuntimePlugins(mode),
     // React's Vite plugin must come after Start's Vite plugin.
@@ -30,5 +30,5 @@ export function getPlugins(mode: string) {
       presets: [reactCompilerPreset()],
     }),
     tailwindcss(),
-  ] satisfies PluginOption[];
+  ];
 }
