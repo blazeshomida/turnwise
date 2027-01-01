@@ -16,6 +16,6 @@ export const siteConfig = {
   type: "website",
 } satisfies SiteConfig;
 
-export function absoluteUrl(path = "/") {
+export function absoluteUrl(path = "/"): string {
   return new URL(path, siteConfig.url).toString();
 }
