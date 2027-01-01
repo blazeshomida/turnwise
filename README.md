@@ -16,8 +16,8 @@ Carried over from the template:
 - [ ] Choose a deployment target and Nitro preset if needed.
 - [ ] Set up GitHub branch protection rules for `main` and require the Ready workflow before merging.
 - [ ] Update issue templates if the project needs different planning prompts.
-- [ ] Run `vpr fmt`.
-- [ ] Run `vpr ready`.
+- [x] Run `vpr fmt`.
+- [x] Run `vpr ready`.
 
 ## Stack
 
